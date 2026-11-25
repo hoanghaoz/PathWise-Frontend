@@ -1,6 +1,8 @@
 // Layout of a skill graph (DAG) into layers, ported from the design's
 // graphSVG(): a node's layer is 1 + the deepest layer of its prerequisites.
 
+import type { DirectionSkillGraph } from "../types/skillGraphTypes";
+
 export type SkillStatus = "MASTERED" | "PARTIAL" | "NOT_MASTERED";
 export type ResultSource = "ANSWERED" | "INFERRED";
 
@@ -144,3 +146,17 @@ export function relatedSlugs(skills: GraphSkill[], slug: string): Set<string> {
   };
   return new Set([...walk(slug, needs), ...walk(slug, neededBy)]);
 }
+
+/** Skills of a direction in the shape the graph layout needs (by slug). */
+export const toGraphSkills = (graph: DirectionSkillGraph): GraphSkill[] => {
+  const slugOf = new Map(graph.skills.map((s) => [s.publicId, s.slug]));
+  return graph.skills.map((skill) => ({
+    slug: skill.slug,
+    name: skill.name,
+    short: skill.name,
+    prereqs: graph.edges
+      .filter((e) => e.skillPublicId === skill.publicId)
+      .map((e) => slugOf.get(e.prerequisitePublicId))
+      .filter((slug): slug is string => slug !== undefined),
+  }));
+};
