@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Link, Navigate, Route, Routes } from "react-router-dom";
 
 import AppShell from "./components/layout/AppShell";
 import GuestOnly from "./components/routing/GuestOnly";
@@ -9,6 +9,8 @@ import AuthProvider from "./contexts/AuthProvider";
 import LearningProfileProvider from "./contexts/LearningProfileProvider";
 import ToastProvider from "./contexts/ToastProvider";
 import ComingSoonPage from "./pages/ComingSoonPage";
+import AssessmentPage from "./pages/assessment/AssessmentPage";
+import AssessmentResultPage from "./pages/assessment/AssessmentResultPage";
 import AdminContentPage from "./pages/admin/AdminContentPage";
 import AdminGraphPage from "./pages/admin/AdminGraphPage";
 import ForgotPasswordPage from "./pages/auth/ForgotPasswordPage";
@@ -49,6 +51,8 @@ const App = () => (
                 <Route path={ROUTES.onboarding} element={<OnboardingPage />} />
               </Route>
               <Route element={<RequireProfile />}>
+                {/* Focused layout: no top nav while answering */}
+                <Route path={ROUTES.assessment} element={<AssessmentPage />} />
                 <Route element={<AppShell />}>
                   <Route
                     path={ROUTES.roadmap}
@@ -58,6 +62,14 @@ const App = () => (
                         title="Lộ trình học"
                         icon="route"
                         text="Lộ trình theo tuần sẽ hiện ở đây sau khi bạn khai báo hồ sơ học tập và làm quiz đầu vào."
+                        actions={
+                          <Link
+                            to={ROUTES.assessment}
+                            className="btn btn-primary"
+                          >
+                            Làm quiz đầu vào
+                          </Link>
+                        }
                       />
                     }
                   />
@@ -74,14 +86,7 @@ const App = () => (
                   />
                   <Route
                     path={ROUTES.result}
-                    element={
-                      <ComingSoonPage
-                        eyebrow="Đánh giá đầu vào"
-                        title="Kết quả đánh giá"
-                        icon="graph"
-                        text="Skill graph tô màu kỹ năng đã nắm, nắm một phần và chưa nắm sẽ hiện ở đây sau quiz đầu vào."
-                      />
-                    }
+                    element={<AssessmentResultPage />}
                   />
                   <Route path={ROUTES.profile} element={<ProfilePage />} />
                 </Route>
