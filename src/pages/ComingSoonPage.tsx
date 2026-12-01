@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import EmptyState from "../components/EmptyState";
 import type { IconName } from "../components/Icon";
 import PageHead from "../components/PageHead";
@@ -11,6 +13,8 @@ interface ComingSoonPageProps {
   /** What this screen will show once its backend API exists. */
   text: string;
   wide?: boolean;
+  /** Something the user can already do meanwhile, e.g. a button. */
+  actions?: ReactNode;
 }
 
 /**
@@ -23,6 +27,7 @@ const ComingSoonPage = ({
   icon,
   text,
   wide = false,
+  actions,
 }: ComingSoonPageProps) => {
   usePageTitle(title);
   return (
@@ -33,6 +38,7 @@ const ComingSoonPage = ({
         title="Màn hình đang được xây dựng"
         text={text}
         preview
+        actions={actions}
       />
     </div>
   );
