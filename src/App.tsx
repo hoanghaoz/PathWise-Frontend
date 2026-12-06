@@ -13,6 +13,7 @@ import AssessmentPage from "./pages/assessment/AssessmentPage";
 import AssessmentResultPage from "./pages/assessment/AssessmentResultPage";
 import AdminContentPage from "./pages/admin/AdminContentPage";
 import AdminGraphPage from "./pages/admin/AdminGraphPage";
+import AdminStatisticsPage from "./pages/admin/AdminStatisticsPage";
 import ForgotPasswordPage from "./pages/auth/ForgotPasswordPage";
 import LoginPage from "./pages/auth/LoginPage";
 import RegisterPage from "./pages/auth/RegisterPage";
@@ -115,15 +116,7 @@ const App = () => (
                 />
                 <Route
                   path={ROUTES.adminStats}
-                  element={
-                    <ComingSoonPage
-                      wide
-                      eyebrow="Quản trị"
-                      title="Thống kê"
-                      icon="chart"
-                      text="Số người dùng, số lộ trình đã sinh, hướng học phổ biến và kỹ năng hay bị bỏ dở."
-                    />
-                  }
+                  element={<AdminStatisticsPage />}
                 />
               </Route>
             </Route>

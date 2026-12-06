@@ -923,3 +923,15 @@
     transition: none;
   }
 }
+
+/* ---------- Admin statistics ---------- */
+.bar-row-stat {
+  display: grid;
+  grid-template-columns: minmax(96px, 1fr) 56px;
+  gap: var(--s-12);
+  align-items: center;
+  min-width: 180px;
+}
+.bar-row-stat .num {
+  text-align: right;
+}
