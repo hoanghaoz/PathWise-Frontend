@@ -1,7 +1,10 @@
 import type { ReactNode } from "react";
 import { Link, NavLink } from "react-router-dom";
 
+import { cx } from "../../shared/cx";
 import { ROUTES } from "../../shared/routes";
+import { AuthMapPanel, AuthRouteStrip } from "../auth/AuthMapPanel";
+import type { AuthJourney } from "../auth/AuthMapPanel";
 import Brand from "../Brand";
 import { CompanionNote } from "../journey/CompanionNote";
 import Mascot from "../Mascot";
@@ -14,15 +17,24 @@ interface AuthLayoutProps {
   note?: string;
   /** Show the "Đăng nhập | Đăng ký" tabs (login and register pages). */
   withTabs?: boolean;
+  /**
+   * Login/register: show the journey map beside the card (>= 900px) or a
+   * route strip above it. The bear and `note` then move to the map.
+   */
+  journey?: AuthJourney;
   children: ReactNode;
 }
 
-/** Focused layout of the design's /auth screen: top bar + centered card with the bear. */
+/**
+ * Focused layout of the design's /auth screen: top bar + centered card with
+ * the bear. With `journey`, the card sits beside a journey map instead.
+ */
 const AuthLayout = ({
   title,
   lead,
   note,
   withTabs = false,
+  journey,
   children,
 }: AuthLayoutProps) => (
   <>
@@ -34,9 +46,14 @@ const AuthLayout = ({
           Về trang chủ
         </Link>
       </header>
-      <main id="main" className="auth-body" tabIndex={-1}>
+      <main
+        id="main"
+        className={cx("auth-body", journey && "auth-body--map")}
+        tabIndex={-1}
+      >
+        {journey && <AuthRouteStrip journey={journey} />}
         <div className="card auth-card">
-          {note ? (
+          {journey ? null : note ? (
             <CompanionNote>{note}</CompanionNote>
           ) : (
             <Mascot className="auth-mascot" />
@@ -59,6 +76,7 @@ const AuthLayout = ({
           )}
           {children}
         </div>
+        {journey && <AuthMapPanel journey={journey} note={note} />}
       </main>
     </div>
   </>

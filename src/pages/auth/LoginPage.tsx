@@ -41,6 +41,7 @@ const LoginPage = () => {
       lead="Tiếp tục lộ trình học của bạn."
       note="Chào mừng bạn quay lại."
       withTabs
+      journey="login"
     >
       <form className="form-stack" noValidate onSubmit={onSubmit}>
         <FormAlert issues={form.issues} formError={form.formError} />

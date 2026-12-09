@@ -81,6 +81,7 @@ const RegisterPage = () => {
       lead="Tài khoản giúp lưu hồ sơ, kết quả đánh giá và tiến độ học của riêng bạn."
       note="Cùng vạch lộ trình học nhé."
       withTabs
+      journey="register"
     >
       <form className="form-stack" noValidate onSubmit={onSubmit}>
         <FormAlert issues={form.issues} formError={form.formError} />
