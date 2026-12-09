@@ -36,12 +36,27 @@ const FALLBACK_MESSAGES: Record<RoadmapErrorContext, string> = {
   load: "Chưa tải được lộ trình. Bạn thử lại sau ít phút nhé.",
 };
 
-/** The distinct generate-time 400, or `null` for any other error. */
+// Stable codes the backend sends on these 400s (PathWise-BE roadmap module).
+const BAD_REQUEST_CODES = new Map<string, RoadmapGenerateErrorKind>([
+  ["NO_TARGET_SKILL", "NO_TARGET"],
+  ["NO_ASSESSMENT", "NO_ASSESSMENT"],
+  ["NOTHING_TO_LEARN", "NOTHING_TO_LEARN"],
+]);
+
+/**
+ * The distinct generate-time 400, or `null` for any other error. Branches on
+ * the backend's `code`; the exact English message is only a fallback for a
+ * backend that still answers with the generic BAD_REQUEST code.
+ */
 export const readRoadmapGenerateErrorKind = (
   error: NormalizedApiError,
 ): RoadmapGenerateErrorKind | null => {
   if (error.statusCode !== 400) return null;
-  return BAD_REQUEST_KINDS.get(error.message) ?? null;
+  return (
+    BAD_REQUEST_CODES.get(error.code) ??
+    BAD_REQUEST_KINDS.get(error.message) ??
+    null
+  );
 };
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
