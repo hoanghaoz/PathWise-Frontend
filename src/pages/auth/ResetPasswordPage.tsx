@@ -63,6 +63,7 @@ const ResetPasswordPage = () => {
     <AuthLayout
       title="Đặt lại mật khẩu"
       lead="Chọn mật khẩu mới cho tài khoản PathWise của bạn."
+      note="Chỉ còn một bước nhỏ nữa là xong."
     >
       {token ? (
         <form className="form-stack" noValidate onSubmit={onSubmit}>

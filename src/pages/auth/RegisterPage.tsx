@@ -79,6 +79,7 @@ const RegisterPage = () => {
     <AuthLayout
       title="Tạo tài khoản"
       lead="Tài khoản giúp lưu hồ sơ, kết quả đánh giá và tiến độ học của riêng bạn."
+      note="Cùng vạch lộ trình học nhé."
       withTabs
     >
       <form className="form-stack" noValidate onSubmit={onSubmit}>

@@ -39,6 +39,7 @@ const LoginPage = () => {
     <AuthLayout
       title="Đăng nhập"
       lead="Tiếp tục lộ trình học của bạn."
+      note="Chào mừng bạn quay lại."
       withTabs
     >
       <form className="form-stack" noValidate onSubmit={onSubmit}>

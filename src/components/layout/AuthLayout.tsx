@@ -3,12 +3,15 @@ import { Link, NavLink } from "react-router-dom";
 
 import { ROUTES } from "../../shared/routes";
 import Brand from "../Brand";
+import { CompanionNote } from "../journey/CompanionNote";
 import Mascot from "../Mascot";
 import SkipLink from "./SkipLink";
 
 interface AuthLayoutProps {
   title: string;
   lead: string;
+  /** Short companion line; the bear then speaks it from a bubble. */
+  note?: string;
   /** Show the "Đăng nhập | Đăng ký" tabs (login and register pages). */
   withTabs?: boolean;
   children: ReactNode;
@@ -18,6 +21,7 @@ interface AuthLayoutProps {
 const AuthLayout = ({
   title,
   lead,
+  note,
   withTabs = false,
   children,
 }: AuthLayoutProps) => (
@@ -32,7 +36,11 @@ const AuthLayout = ({
       </header>
       <main id="main" className="auth-body" tabIndex={-1}>
         <div className="card auth-card">
-          <Mascot className="auth-mascot" />
+          {note ? (
+            <CompanionNote>{note}</CompanionNote>
+          ) : (
+            <Mascot className="auth-mascot" />
+          )}
           <div className="od-stack">
             <h1 id="page-title" tabIndex={-1} className="h-auth">
               {title}

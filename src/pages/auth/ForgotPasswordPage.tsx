@@ -42,6 +42,7 @@ const ForgotPasswordPage = () => {
     <AuthLayout
       title="Quên mật khẩu"
       lead="Nhập email đã đăng ký, Pathwise sẽ gửi cho bạn link đặt lại mật khẩu."
+      note="Không sao cả, mình lấy lại quyền truy cập thôi."
     >
       {sentTo ? (
         <div className="form-stack">
