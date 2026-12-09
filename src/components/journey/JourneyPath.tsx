@@ -60,11 +60,17 @@ export function JourneyPath({
           key={stop.id}
           className={cx("jr-stop", `jr-stop--${stop.state}`)}
           style={{ "--i": index } as CSSProperties}
-          aria-current={stop.state === "current" ? "step" : undefined}
+          aria-current={
+            stop.state === "current" && !stop.stateLabel && !stop.marker
+              ? "step"
+              : undefined
+          }
         >
           <span className="jr-dot">
             {stop.marker ? (
-              <span className="jr-marker">{stop.marker}</span>
+              <span className="jr-marker" aria-hidden="true">
+                {stop.marker}
+              </span>
             ) : (
               <Icon name={STATE_ICON[stop.state]} />
             )}

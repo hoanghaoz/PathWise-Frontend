@@ -33,14 +33,15 @@ const STEPS = [
   ],
 ];
 
-// The four steps as chặng: the first is where you start, the rest follow.
+// The four steps as chặng. All neutral: this is an explainer, so only the
+// hero's "Bạn ở đây" marks a current position.
 const STEP_STOPS: JourneyStop[] = STEPS.map(([label, hint], i) => ({
   id: `step-${i + 1}`,
   label,
   hint,
   stateLabel: `Chặng ${i + 1}`,
   marker: String(i + 1),
-  state: i === 0 ? "current" : "locked",
+  state: "locked",
 }));
 
 // Where the example learner stands on the hero graph.
@@ -229,7 +230,11 @@ const LandingPage = () => {
             <section className="lp-section lp-cta" aria-labelledby="cta-h">
               <div className="cta-grid">
                 <div className="od-stack" style={odGap("16px")}>
-                  <h2 id="cta-h">Bắt đầu chặng đầu tiên</h2>
+                  <h2 id="cta-h">
+                    {user
+                      ? "Chặng tiếp theo đang chờ bạn"
+                      : "Chặng đầu tiên đang chờ bạn"}
+                  </h2>
                   <p className="lead">
                     Bạn chỉ cần khai báo mục tiêu. Làm quiz đầu vào xong, bạn sẽ
                     thấy mình đang đứng ở đâu và đi tiếp thế nào.
