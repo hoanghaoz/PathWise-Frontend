@@ -2,6 +2,7 @@ import { useEffect, useEffectEvent, useState } from "react";
 
 import { toUserMessage } from "../shared/apiErrorMessages";
 import { handleApiError } from "../shared/handleApiError";
+import type { NormalizedApiError } from "../types/commonTypes";
 
 export type LoadStatus = "idle" | "loading" | "ready" | "error";
 
@@ -15,12 +16,18 @@ interface Result<T> {
 /**
  * Loads data for a screen. Re-runs when `key` changes (e.g. the selected
  * direction id); `key = null` means "nothing to load yet". Errors become a
- * Vietnamese message and `retry()` runs the request again.
+ * Vietnamese message (`toMessage`, `toUserMessage` by default) and `retry()`
+ * runs the request again.
  */
-export function useLoad<T>(key: string | null, fetcher: () => Promise<T>) {
+export function useLoad<T>(
+  key: string | null,
+  fetcher: () => Promise<T>,
+  toMessage: (error: NormalizedApiError) => string = toUserMessage,
+) {
   const [result, setResult] = useState<Result<T> | null>(null);
   const [attempt, setAttempt] = useState(0);
   const run = useEffectEvent(fetcher);
+  const describe = useEffectEvent((e: unknown) => toMessage(handleApiError(e)));
 
   useEffect(() => {
     if (key === null) return;
@@ -31,7 +38,7 @@ export function useLoad<T>(key: string | null, fetcher: () => Promise<T>) {
       },
       (e: unknown) => {
         if (cancelled) return;
-        setResult({ key, attempt, error: toUserMessage(handleApiError(e)) });
+        setResult({ key, attempt, error: describe(e) });
       },
     );
     return () => {
