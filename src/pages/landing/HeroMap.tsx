@@ -113,7 +113,6 @@ export function HeroMap() {
               key={stop.id}
               className={cx("lp-map-stop", `lp-map-stop--${stop.kind}`)}
               style={{ "--i": i, "--x": stop.x } as CSSProperties}
-              aria-current={stop.kind === "here" ? "location" : undefined}
             >
               <span className="lp-map-dot">
                 <Icon name={KIND_ICON[stop.kind]} />

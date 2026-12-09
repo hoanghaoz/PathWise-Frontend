@@ -234,10 +234,12 @@ const LandingPage = () => {
             >
               <div className="cta-grid">
                 <div className="od-stack" style={odGap("16px")}>
-                  <p className="eyebrow lp-cta-mark">
-                    <Icon name="flag" />
-                    Điểm xuất phát
-                  </p>
+                  {!user && (
+                    <p className="eyebrow lp-cta-mark">
+                      <Icon name="flag" />
+                      Điểm xuất phát
+                    </p>
+                  )}
                   <h2 id="cta-h">
                     {user
                       ? "Chặng tiếp theo đang chờ bạn"
