@@ -10,7 +10,12 @@ import type {
   RoadmapQuota,
 } from "../../types/roadmapTypes";
 import { GenerateButton, GeneratingNote } from "./GenerateButton";
-import { formatDate, formatMinutes, quotaText } from "./roadmapFormat";
+import {
+  basisText,
+  formatDate,
+  formatMinutes,
+  quotaText,
+} from "./roadmapFormat";
 
 function StatusChip({ progress }: { progress: RoadmapProgress }) {
   const behind = progress.status === "BEHIND";
@@ -47,6 +52,7 @@ export function RoadmapSummary({
 }) {
   const percent = progress ? Math.round(progress.totalPercent) : 0;
   const noQuota = quota.remaining <= 0;
+  const basis = basisText(roadmap.deadline, roadmap.hoursPerWeek);
 
   return (
     <section
@@ -93,6 +99,7 @@ export function RoadmapSummary({
               <li>{weekText(progress)}</li>
               <li>Tạo ngày {formatDate(roadmap.generatedAt)}</li>
             </ul>
+            {basis && <p className="small muted">{basis}</p>}
           </div>
         </div>
       ) : (

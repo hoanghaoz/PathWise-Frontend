@@ -57,6 +57,10 @@ export interface Roadmap {
   status: RoadmapStatus;
   /** ISO timestamp. */
   generatedAt: string;
+  /** 'YYYY-MM-DD': the deadline the plan was built for (null if unknown). */
+  deadline: string | null;
+  /** Weekly hours the plan was built for (null if unknown). */
+  hoursPerWeek: number | null;
   explanation: string | null;
   weeks: Week[];
 }
