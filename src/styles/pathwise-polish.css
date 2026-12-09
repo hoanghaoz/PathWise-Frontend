@@ -935,3 +935,248 @@
 .bar-row-stat .num {
   text-align: right;
 }
+
+/* =====================================================================
+   Roadmap (/roadmap): summary, generate states, week timeline. Builds on
+   the design's .week / .item / .res rows; `.rm-head` belongs to the design.
+   ===================================================================== */
+.rm-empty,
+.rm-summary,
+.rm-time {
+  display: grid;
+  gap: var(--s-16);
+  min-width: 0;
+}
+.rm-empty > p,
+.rm-summary p,
+.rm-time p {
+  margin: 0;
+}
+.rm-regen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-8) var(--s-16);
+}
+.rm-regen > p {
+  flex: 1 1 16rem;
+  max-width: 52ch;
+}
+.rm-generating:empty {
+  display: none;
+}
+.rm-generating {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-8);
+  margin: 0;
+  padding: var(--s-12) var(--s-16);
+  border-radius: var(--r-panel);
+  background: var(--surface-alt);
+  color: var(--ink);
+  font-size: var(--fs-14);
+}
+.rm-generating .spinner {
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  color: var(--accent-strong);
+}
+
+/* Summary: big percent, bar, facts */
+.rm-overview {
+  display: grid;
+  gap: var(--s-12) var(--s-32);
+  align-items: center;
+  min-width: 0;
+}
+.rm-figure {
+  display: grid;
+  gap: var(--s-4);
+}
+.rm-figure .figure-xl .num {
+  font-size: clamp(2.75rem, 2.2rem + 2.4vw, 3.75rem);
+}
+.rm-overview-main {
+  display: grid;
+  gap: var(--s-12);
+  min-width: 0;
+}
+.rm-overview-main .progress {
+  height: 10px;
+}
+.rm-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-8) var(--s-16);
+  margin: 0;
+  font-size: var(--fs-14);
+  color: var(--ink-muted);
+}
+.rm-explain .jr-bubble p {
+  max-width: 72ch;
+}
+@media (min-width: 768px) {
+  .rm-overview {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+}
+
+/* INSUFFICIENT_TIME */
+.rm-time-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-12);
+}
+.rm-time-head h2 {
+  margin: 0;
+}
+.rm-time-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: var(--r-panel);
+  background: var(--partial-soft);
+  color: var(--partial);
+}
+.rm-time-options {
+  display: grid;
+  gap: var(--s-16);
+}
+.rm-time-option {
+  display: grid;
+  gap: var(--s-8);
+  align-content: start;
+  padding-top: var(--s-12);
+  border-top: 1px solid var(--border);
+}
+.rm-time-option h3 {
+  margin: 0;
+}
+.rm-reduce {
+  display: grid;
+  gap: var(--s-4);
+  margin: 0;
+}
+.rm-reduce li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--s-12);
+}
+@media (min-width: 768px) {
+  .rm-time-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-24);
+  }
+}
+.rm-alert .od-cluster {
+  margin-top: var(--s-4);
+}
+
+/* Weeks */
+.rm-week-h {
+  margin: 0;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+}
+.rm-week .week-head {
+  border-radius: var(--r-control);
+}
+.rm-week .week-head .od-field {
+  min-width: 0;
+}
+.rm-week .week-right {
+  justify-items: end;
+}
+.rm-week .chev {
+  color: var(--ink-subtle);
+}
+.rm-week.is-late .week-num {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--partial);
+}
+.rm-week.is-current {
+  border-top-color: var(--brand-navy);
+  border-top-width: 2px;
+}
+.rm-items {
+  display: grid;
+  margin: 0;
+}
+.rm-item .item-meta .chip .icon {
+  width: 12px;
+  height: 12px;
+}
+.rm-saving {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-4);
+}
+.rm-saving .spinner {
+  width: 12px;
+  height: 12px;
+}
+.rm-lang {
+  justify-content: center;
+  min-width: 2.25rem;
+}
+.rm-item .res {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+.rm-item .res-title {
+  overflow-wrap: anywhere;
+}
+.rm-ext {
+  color: var(--ink-subtle);
+}
+.rm-modal-list {
+  display: grid;
+  gap: var(--s-8);
+  margin: 0;
+  padding-left: 1.25em;
+}
+@media (hover: hover) {
+  .rm-week .week-head:hover {
+    background: var(--surface-alt);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rm-overview-main .progress > span {
+    transition: width 420ms var(--ease-out-quint);
+  }
+  .rm-generating:not(:empty) {
+    animation: rise-in 280ms var(--ease-out-quint) both;
+  }
+}
+.rm-dates {
+  white-space: nowrap;
+}
+.rm-empty.card.empty {
+  gap: var(--s-16);
+}
+.rm-empty .jr-companion {
+  text-align: left;
+}
+.rm-empty .rm-regen {
+  flex-direction: column;
+}
+.rm-empty .rm-regen > p {
+  flex: none;
+  max-width: 48ch;
+}
+.rm-empty .rm-generating {
+  text-align: left;
+  max-width: 52ch;
+}
+.rm-item .res-list {
+  max-width: 44rem;
+}
+.rm-reduce {
+  max-width: 28rem;
+}
