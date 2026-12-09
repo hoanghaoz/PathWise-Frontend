@@ -1142,13 +1142,77 @@
     animation: jr-draw-y 480ms var(--ease-out-quint)
       calc(var(--jr-delay) + 200ms) both;
   }
-  .jr-path--horizontal .jr-stop:not(:last-child)::before {
-    animation-name: jr-draw-x;
+  @media (min-width: 768px) {
+    .jr-path--horizontal .jr-stop:not(:last-child)::before {
+      animation-name: jr-draw-x;
+    }
   }
   .jr-bubble {
     animation: rise-in 420ms var(--ease-out-quint) 120ms both;
   }
   .jr-ring .ring .fg {
     animation: jr-ring-fill 700ms var(--ease-out-quint) 150ms both;
+  }
+}
+
+/* =====================================================================
+   Learner screen previews (ComingSoonPage `preview` slot): static sample
+   data inside a clearly labelled frame.
+   ===================================================================== */
+.pv-frame {
+  display: grid;
+  gap: var(--s-12);
+  margin-bottom: var(--s-24);
+  padding: var(--s-16);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--r-panel);
+  background: var(--surface);
+  min-width: 0;
+}
+.pv-frame > p {
+  margin: 0;
+}
+.pv-badge {
+  justify-self: start;
+}
+.pv-body {
+  min-width: 0;
+}
+
+/* Result preview: muted so it reads as a sample, not the user's result. */
+.pv-muted {
+  opacity: 0.72;
+}
+
+/* Progress preview: ring beside static milestone rows. */
+.pv-progress {
+  display: grid;
+  gap: var(--s-16);
+  align-items: center;
+  min-width: 0;
+}
+.pv-milestones {
+  display: grid;
+  gap: var(--s-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-width: 0;
+}
+.pv-milestone {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-4) var(--s-12);
+  padding: var(--s-8) var(--s-12);
+  border: 1px solid var(--border);
+  border-radius: var(--r-panel);
+  background: var(--surface-alt);
+}
+@media (min-width: 768px) {
+  .pv-progress {
+    grid-template-columns: 160px minmax(0, 1fr);
+    gap: var(--s-24);
   }
 }

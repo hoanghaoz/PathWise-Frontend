@@ -32,13 +32,17 @@ export function JourneyPath({
   stops,
   orientation = "vertical",
   className,
+  "aria-label": ariaLabel,
 }: {
   stops: JourneyStop[];
   orientation?: "vertical" | "horizontal";
   className?: string;
+  "aria-label"?: string;
 }) {
+  if (stops.length === 0) return null;
   return (
     <ol
+      aria-label={ariaLabel}
       className={cx(
         "jr-path",
         orientation === "horizontal"

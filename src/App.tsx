@@ -17,6 +17,9 @@ import ResetPasswordPage from "./pages/auth/ResetPasswordPage";
 import LandingPage from "./pages/landing/LandingPage";
 import OnboardingPage from "./pages/onboarding/OnboardingPage";
 import ProfilePage from "./pages/profile/ProfilePage";
+import ProgressPreview from "./pages/previews/ProgressPreview";
+import ResultPreview from "./pages/previews/ResultPreview";
+import RoadmapPreview from "./pages/previews/RoadmapPreview";
 import { ROUTES } from "./shared/routes";
 
 const App = () => (
@@ -56,7 +59,9 @@ const App = () => (
                         eyebrow="Lộ trình"
                         title="Lộ trình học"
                         icon="route"
-                        text="Lộ trình theo tuần sẽ hiện ở đây sau khi bạn khai báo hồ sơ học tập và làm quiz đầu vào."
+                        emptyTitle="Lộ trình của bạn sẽ hiện ở đây"
+                        text="Chúng tôi đang xây dựng phần này. Lộ trình theo tuần sẽ xuất hiện sau khi bạn làm quiz đầu vào và API học tập sẵn sàng."
+                        preview={<RoadmapPreview />}
                       />
                     }
                   />
@@ -67,7 +72,9 @@ const App = () => (
                         eyebrow="Tiến độ"
                         title="Tiến độ học"
                         icon="chart"
-                        text="Phần trăm hoàn thành và trạng thái đúng hạn/chậm sẽ hiện ở đây khi bạn có lộ trình."
+                        emptyTitle="Tiến độ của bạn sẽ hiện ở đây"
+                        text="Chúng tôi đang xây dựng phần này. Số chặng đã qua và trạng thái đúng hạn sẽ xuất hiện khi bạn có lộ trình."
+                        preview={<ProgressPreview />}
                       />
                     }
                   />
@@ -78,7 +85,9 @@ const App = () => (
                         eyebrow="Đánh giá đầu vào"
                         title="Kết quả đánh giá"
                         icon="graph"
-                        text="Skill graph tô màu kỹ năng đã nắm, nắm một phần và chưa nắm sẽ hiện ở đây sau quiz đầu vào."
+                        emptyTitle="Kết quả của bạn sẽ hiện ở đây"
+                        text="Chúng tôi đang xây dựng phần này. Skill graph tô màu kỹ năng đã nắm, nắm một phần và chưa nắm sẽ xuất hiện sau quiz đầu vào."
+                        preview={<ResultPreview />}
                       />
                     }
                   />

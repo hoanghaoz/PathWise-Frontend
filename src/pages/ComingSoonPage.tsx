@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import EmptyState from "../components/EmptyState";
 import type { IconName } from "../components/Icon";
 import PageHead from "../components/PageHead";
@@ -11,6 +13,10 @@ interface ComingSoonPageProps {
   /** What this screen will show once its backend API exists. */
   text: string;
   wide?: boolean;
+  /** Headline of the empty card; defaults to the generic "being built" one. */
+  emptyTitle?: string;
+  /** Static, clearly labelled sample of what the screen will look like. */
+  preview?: ReactNode;
 }
 
 /**
@@ -23,16 +29,27 @@ const ComingSoonPage = ({
   icon,
   text,
   wide = false,
+  emptyTitle = "Màn hình đang được xây dựng",
+  preview,
 }: ComingSoonPageProps) => {
   usePageTitle(title);
   return (
     <div className={cx("page", wide && "page-wide")}>
       <PageHead eyebrow={eyebrow} title={title} />
+      {preview ? (
+        <section className="pv-frame" aria-label="Bản xem trước">
+          <span className="chip pv-badge">Bản xem trước</span>
+          <p className="small muted">
+            Dữ liệu mẫu để bạn hình dung màn hình này, chưa phải của bạn.
+          </p>
+          <div className="pv-body">{preview}</div>
+        </section>
+      ) : null}
       <EmptyState
         icon={icon}
-        title="Màn hình đang được xây dựng"
+        title={emptyTitle}
         text={text}
-        preview
+        preview={!preview}
       />
     </div>
   );
