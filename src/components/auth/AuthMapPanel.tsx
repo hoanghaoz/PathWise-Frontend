@@ -148,25 +148,16 @@ export function AuthMapPanel({
                 className={cx(
                   "am-stop",
                   `am-stop--${stop.kind}`,
+                  i === 0 && "am-stop--solid",
                   stop.x > 50 && "am-stop--flip",
                 )}
                 style={{ "--i": i, "--x": stop.x } as CSSProperties}
               >
-                {next ? (
-                  <svg
-                    className={cx("am-leg", i === 0 && "am-leg--solid")}
-                    viewBox="0 0 100 100"
-                    preserveAspectRatio="none"
-                    focusable="false"
-                  >
-                    <path
-                      d={`M${stop.x} 0 C${stop.x} 85 ${next.x} 15 ${next.x} 100`}
-                    />
-                  </svg>
-                ) : null}
                 <div className="am-row">
-                  <span className="am-dot">
-                    <Icon name={KIND_ICON[stop.kind]} />
+                  <span className="am-pin">
+                    <span className="am-dot">
+                      <Icon name={KIND_ICON[stop.kind]} />
+                    </span>
                   </span>
                   <span className="am-text">
                     <span className="am-state">{stop.state}</span>
@@ -176,6 +167,19 @@ export function AuthMapPanel({
                     ) : null}
                   </span>
                 </div>
+                {next ? (
+                  <div className="am-leg">
+                    <svg
+                      viewBox="0 0 100 100"
+                      preserveAspectRatio="none"
+                      focusable="false"
+                    >
+                      <path
+                        d={`M${stop.x} 0 C${stop.x} 85 ${next.x} 15 ${next.x} 100`}
+                      />
+                    </svg>
+                  </div>
+                ) : null}
               </li>
             );
           })}

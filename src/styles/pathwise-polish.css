@@ -2081,6 +2081,7 @@
     position: relative;
     display: flex;
     justify-content: center;
+    align-items: center;
     min-width: 0;
     padding: var(--s-48) var(--s-32);
     overflow: hidden;
@@ -2147,11 +2148,11 @@
 }
 .am-title {
   margin: 0;
-  max-width: 20ch;
-  font-size: 1.5rem;
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: -0.015em;
+  max-width: 24ch;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
   color: var(--ink);
   text-wrap: balance;
 }
@@ -2179,32 +2180,56 @@
   background: var(--surface);
 }
 
-/* The trail: stop rows in a flow, a connector segment inside each. */
+/* The trail: stop rows in a flow. Each row is followed by a fixed-height
+   connector (clamped to the viewport height, so tall screens do not stretch
+   the S). The line leaves a dot as a straight stub down the dot's own column
+   to the bottom of the row, so it never runs under the stop's text, then the
+   connector curves to the next dot. */
 .am-stops {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
+  --leg: clamp(3.25rem, 8vh, 5.5rem);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 .am-stop {
   position: relative;
-  flex: 1 1 auto;
-  padding-bottom: var(--s-48);
 }
-.am-stop:last-child {
+.am-pin {
   flex: none;
-  padding-bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  align-self: stretch;
+  width: var(--dot);
 }
-/* From this dot's centre to the next one's (one row further down). */
+.am-pin .am-dot {
+  position: relative;
+  z-index: 1;
+}
+.am-stop:not(:last-child) .am-pin::after {
+  content: "";
+  flex: 1 1 auto;
+  width: 4px;
+  margin-top: -2px;
+  background: radial-gradient(circle, var(--ink-subtle) 2px, transparent 2.5px)
+    center top / 4px 11px repeat-y;
+}
+.am-stop--solid:not(:last-child) .am-pin::after {
+  width: 3px;
+  background: var(--accent-strong);
+}
 .am-leg {
+  position: relative;
+  height: var(--leg);
+}
+/* From this dot's column down to the centre of the next dot (half a dot past
+   the connector's bottom edge). */
+.am-leg svg {
   position: absolute;
-  top: calc(var(--dot) / 2);
+  top: 0;
   left: 0;
   width: 100%;
-  /* Replaced element: `bottom` is ignored, so the height is explicit. */
-  height: 100%;
+  height: calc(100% + var(--dot) / 2);
   overflow: visible;
 }
 .am-leg path {
@@ -2215,8 +2240,9 @@
   stroke-linecap: round;
   vector-effect: non-scaling-stroke;
 }
-.am-leg--solid path {
-  stroke: var(--primary);
+.am-stop--solid .am-leg path {
+  stroke: var(--accent-strong);
+  stroke-width: 3;
   stroke-dasharray: none;
 }
 .am-row {
@@ -2301,7 +2327,8 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .am-leg {
+  .am-leg svg,
+  .am-stop:not(:last-child) .am-pin::after {
     animation: lp-route-draw 700ms var(--ease-out-quint)
       calc(var(--i, 0) * 280ms + 450ms) both;
   }
