@@ -12,11 +12,13 @@ export type RoadmapGenerateErrorKind =
 /** Which call failed; a few statuses (404, 409, 429) mean different things per call. */
 export type RoadmapErrorContext = "generate" | "itemStatus" | "load";
 
-const BAD_REQUEST_KINDS: Record<string, RoadmapGenerateErrorKind> = {
-  "Choose at least one target skill before generating a roadmap": "NO_TARGET",
-  "Complete the assessment before generating a roadmap": "NO_ASSESSMENT",
-  "There is nothing left to learn": "NOTHING_TO_LEARN",
-};
+// A Map, not an object literal: the key is the backend's message, and a
+// message such as "constructor" must not hit an inherited member.
+const BAD_REQUEST_KINDS = new Map<string, RoadmapGenerateErrorKind>([
+  ["Choose at least one target skill before generating a roadmap", "NO_TARGET"],
+  ["Complete the assessment before generating a roadmap", "NO_ASSESSMENT"],
+  ["There is nothing left to learn", "NOTHING_TO_LEARN"],
+]);
 
 const KIND_MESSAGES: Record<RoadmapGenerateErrorKind, string> = {
   NO_TARGET:
@@ -27,12 +29,19 @@ const KIND_MESSAGES: Record<RoadmapGenerateErrorKind, string> = {
     "Bạn đã nắm hết các kỹ năng trong mục tiêu hiện tại, nên chưa có gì cần xếp thêm. Bạn có thể chọn thêm mục tiêu mới.",
 };
 
+/** Neutral sentence when no Vietnamese translation of the error is known. */
+const FALLBACK_MESSAGES: Record<RoadmapErrorContext, string> = {
+  generate: "Chưa tạo được lộ trình lúc này. Bạn thử lại sau ít phút nhé.",
+  itemStatus: "Chưa lưu được trạng thái mục học. Bạn thử lại sau nhé.",
+  load: "Chưa tải được lộ trình. Bạn thử lại sau ít phút nhé.",
+};
+
 /** The distinct generate-time 400, or `null` for any other error. */
 export const readRoadmapGenerateErrorKind = (
   error: NormalizedApiError,
 ): RoadmapGenerateErrorKind | null => {
   if (error.statusCode !== 400) return null;
-  return BAD_REQUEST_KINDS[error.message] ?? null;
+  return BAD_REQUEST_KINDS.get(error.message) ?? null;
 };
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -106,5 +115,8 @@ export const toRoadmapMessage = (
   if (context === "itemStatus" && error.statusCode === 409) {
     return "Lộ trình này đã được thay bằng bản mới, hãy tải lại để xem bản hiện tại.";
   }
-  return toUserMessage(error);
+  const message = toUserMessage(error);
+  // toUserMessage falls back to the backend's own (English) message; never
+  // show that raw text on the roadmap screen.
+  return message === error.message ? FALLBACK_MESSAGES[context] : message;
 };
