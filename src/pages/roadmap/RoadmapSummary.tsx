@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import type { Ref } from "react";
 
 import Icon from "../../components/Icon";
 import { CompanionNote } from "../../components/journey/CompanionNote";
@@ -36,16 +36,27 @@ const weekText = (progress: RoadmapProgress) =>
 export function RoadmapSummary({
   roadmap,
   progress,
+  progressFailed,
+  onRetryProgress,
+  headingRef,
   quota,
   generating,
+  saving,
   announcement,
   onRegenerate,
 }: {
   roadmap: Roadmap;
   /** `null` while it reloads after a new roadmap. */
   progress: RoadmapProgress | null;
+  /** Progress could not be loaded, so there is nothing to wait for. */
+  progressFailed: boolean;
+  onRetryProgress: () => void;
+  /** Receives focus after a new roadmap appears. */
+  headingRef: Ref<HTMLHeadingElement>;
   quota: RoadmapQuota;
   generating: boolean;
+  /** Item ticks are still being saved; regenerating waits for them. */
+  saving: boolean;
   /** Short polite update after the learner ticks an item. */
   announcement: string;
   onRegenerate: () => void;
@@ -59,7 +70,12 @@ export function RoadmapSummary({
       className="card card-pad rm-summary"
       aria-labelledby="rm-summary-title"
     >
-      <h2 id="rm-summary-title" className="sr-only">
+      <h2
+        id="rm-summary-title"
+        className="sr-only"
+        tabIndex={-1}
+        ref={headingRef}
+      >
         Tổng quan lộ trình
       </h2>
 
@@ -87,7 +103,7 @@ export function RoadmapSummary({
               aria-valuenow={percent}
               aria-valuetext={`${percent}%`}
             >
-              <span style={{ width: `${percent}%` } as CSSProperties} />
+              <span style={{ width: `${percent}%` }} />
             </div>
             <ul className="rm-facts list-reset">
               <li>
@@ -101,6 +117,17 @@ export function RoadmapSummary({
             </ul>
             {basis && <p className="small muted">{basis}</p>}
           </div>
+        </div>
+      ) : progressFailed ? (
+        <div className="rm-overview-failed">
+          <p className="muted">Chưa tải được tiến độ lộ trình.</p>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={onRetryProgress}
+          >
+            Thử lại
+          </button>
         </div>
       ) : (
         <div className="od-stack" role="status" aria-label="Đang tải tiến độ">
@@ -122,7 +149,7 @@ export function RoadmapSummary({
         <GenerateButton
           label="Tạo lại lộ trình"
           generating={generating}
-          disabled={noQuota}
+          disabled={noQuota || saving}
           describedBy="rm-quota"
           onClick={onRegenerate}
         />
@@ -130,6 +157,9 @@ export function RoadmapSummary({
           {quotaText(quota)}
           {noQuota
             ? " Bạn vẫn học tiếp và tick lộ trình này như bình thường."
+            : ""}
+          {saving
+            ? " Đang lưu các mục bạn vừa tick, bạn tạo lại được ngay khi lưu xong."
             : ""}
         </p>
       </div>

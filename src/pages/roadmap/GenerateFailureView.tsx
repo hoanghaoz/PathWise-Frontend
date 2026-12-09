@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 
 import Icon from "../../components/Icon";
@@ -25,6 +26,9 @@ function useFocusOnMount<T extends HTMLElement>() {
   return ref;
 }
 
+const lowerFirst = (text: string) =>
+  text.charAt(0).toLowerCase() + text.slice(1);
+
 const weeksText = (weeks: number) =>
   weeks < 1 ? "chưa đến một tuần" : `${weeks} tuần`;
 
@@ -40,6 +44,50 @@ function InsufficientTimePanel({
 }) {
   const headingRef = useFocusOnMount<HTMLHeadingElement>();
   const { minHoursPerWeek, reduceTargets } = details.suggestions;
+
+  // Hours advice only when some number of hours would fit, dropping targets
+  // only when the backend named some; moving the deadline is always possible
+  // and leads when nothing else can help.
+  const options: { key: string; title: string; body: ReactNode }[] = [];
+  if (minHoursPerWeek !== null) {
+    options.push({
+      key: "hours",
+      title: "Tăng giờ học mỗi tuần",
+      body: <p>Tăng lên ít nhất {minHoursPerWeek} giờ/tuần.</p>,
+    });
+  }
+  if (reduceTargets.length > 0) {
+    options.push({
+      key: "reduce",
+      title: "Bỏ bớt mục tiêu",
+      body: (
+        <>
+          <p>Bỏ lần lượt các mục tiêu sau, cho đến khi vừa:</p>
+          <ul className="rm-reduce list-reset">
+            {reduceTargets.map((target) => (
+              <li key={target.publicId}>
+                <span className="strong">{target.name}</span>
+                <span className="small muted">
+                  bớt khoảng {formatMinutes(target.savedMinutes)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </>
+      ),
+    });
+  }
+  options.push({
+    key: "deadline",
+    title: "Lùi hạn hoàn thành",
+    body: (
+      <p>
+        {minHoursPerWeek === null
+          ? "Ngay cả 60 giờ/tuần cũng chưa đủ cho hạn hiện tại, nên bạn có thể lùi hạn hoàn thành để có thêm tuần học."
+          : "Dời hạn hoàn thành ra xa hơn trong hồ sơ học tập để có thêm tuần học."}
+      </p>
+    ),
+  });
 
   return (
     <section className="card card-pad rm-time" aria-labelledby="rm-time-title">
@@ -63,29 +111,14 @@ function InsufficientTimePanel({
       </p>
 
       <div className="rm-time-options">
-        <div className="rm-time-option">
-          <h3 className="small strong">Tăng giờ học mỗi tuần</h3>
-          <p>
-            {minHoursPerWeek !== null
-              ? `Tăng lên ít nhất ${minHoursPerWeek} giờ/tuần.`
-              : "Ngay cả 60 giờ/tuần cũng chưa đủ, nên bạn cần lùi hạn hoàn thành hoặc bỏ bớt mục tiêu."}
-          </p>
-        </div>
-        {reduceTargets.length > 0 && (
-          <div className="rm-time-option">
-            <h3 className="small strong">Hoặc bỏ bớt mục tiêu</h3>
-            <ul className="rm-reduce list-reset">
-              {reduceTargets.map((target) => (
-                <li key={target.publicId}>
-                  <span className="strong">{target.name}</span>
-                  <span className="small muted">
-                    bớt khoảng {formatMinutes(target.savedMinutes)}
-                  </span>
-                </li>
-              ))}
-            </ul>
+        {options.map((option, index) => (
+          <div key={option.key} className="rm-time-option">
+            <h3 className="small strong">
+              {index > 0 ? `Hoặc ${lowerFirst(option.title)}` : option.title}
+            </h3>
+            {option.body}
           </div>
-        )}
+        ))}
       </div>
 
       <div className="od-cluster">

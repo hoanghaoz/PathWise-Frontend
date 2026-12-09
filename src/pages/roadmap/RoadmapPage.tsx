@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import PageHead from "../../components/PageHead";
 import { SkeletonRows } from "../../components/Skeleton";
@@ -76,8 +76,11 @@ const RoadmapPage = () => {
   const [failure, setFailure] = useState<GenerateFailure | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [announcement, setAnnouncement] = useState("");
+  const [progressFailed, setProgressFailed] = useState(false);
   const generatingRef = useRef(false);
   const progressRequest = useRef(0);
+  const summaryHeading = useRef<HTMLHeadingElement>(null);
+  const focusSummary = useRef(false);
 
   const data = load.data ? { ...load.data, ...changes } : undefined;
   const roadmap = data?.roadmap ?? null;
@@ -89,19 +92,32 @@ const RoadmapPage = () => {
         : null
       : null;
 
+  // After a new roadmap renders, the timeline remounts and the button that
+  // opened the dialog is disabled: send focus to the summary instead.
+  const roadmapId = roadmap?.publicId;
+  useEffect(() => {
+    if (!roadmapId || !focusSummary.current) return;
+    focusSummary.current = false;
+    summaryHeading.current?.focus();
+  }, [roadmapId]);
+
   const refreshProgress = async (announce: boolean) => {
     const request = ++progressRequest.current;
+    setProgressFailed(false);
     try {
       const next = await roadmapService.getProgress();
       if (request !== progressRequest.current) return;
       setChanges((prev) => ({ ...prev, progress: next }));
+      if (!next) setProgressFailed(true);
       if (announce && next) {
         setAnnouncement(
           `Đã hoàn thành ${Math.round(next.totalPercent)}% lộ trình, xong ${next.skillsCompleted}/${next.skillsTotal} kỹ năng.`,
         );
       }
     } catch {
-      // Keep the last numbers; the next tick or a reload refreshes them.
+      // Keep the last numbers if there are any; with none, the summary
+      // offers a retry instead of loading forever.
+      if (request === progressRequest.current) setProgressFailed(true);
     }
   };
 
@@ -124,6 +140,7 @@ const RoadmapPage = () => {
     try {
       const next = await roadmapService.generate();
       progressRequest.current++; // drop any progress of the old roadmap
+      focusSummary.current = true;
       setChanges((prev) => ({ ...prev, roadmap: next, progress: null }));
       setPending(new Set());
       showToast(replacing ? "Đã tạo lại lộ trình." : "Đã tạo lộ trình.", "ok");
@@ -132,7 +149,10 @@ const RoadmapPage = () => {
     } catch (e) {
       const error = handleApiError(e);
       setFailure(toGenerateFailure(error));
-      if (error.statusCode === 429) void refreshQuota();
+      // 429: out of slots. 409: a concurrent request may have used one.
+      if (error.statusCode === 429 || error.statusCode === 409) {
+        void refreshQuota();
+      }
       // The profile is gone: let the guards send the learner to onboarding.
       if (error.statusCode === 404) void reloadProfile();
     } finally {
@@ -254,8 +274,12 @@ const RoadmapPage = () => {
           <RoadmapSummary
             roadmap={roadmap}
             progress={progress}
+            progressFailed={progressFailed}
+            onRetryProgress={() => void refreshProgress(false)}
+            headingRef={summaryHeading}
             quota={data.quota}
             generating={generating}
+            saving={pending.size > 0}
             announcement={announcement}
             onRegenerate={() => setConfirming(true)}
           />

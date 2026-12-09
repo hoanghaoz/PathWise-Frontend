@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import type { CSSProperties } from "react";
 
 import Icon from "../../components/Icon";
 import type { IconName } from "../../components/Icon";
@@ -63,6 +62,7 @@ const weeksToOpen = (progress: RoadmapProgress): ReadonlySet<number> => {
 function WeekCard({
   week,
   state,
+  current,
   progress,
   open,
   onToggleOpen,
@@ -73,6 +73,8 @@ function WeekCard({
 }: {
   week: Week;
   state: WeekState;
+  /** This is the plan's current week (also true when it is already done). */
+  current: boolean;
   progress: WeekProgress | undefined;
   open: boolean;
   onToggleOpen: () => void;
@@ -84,12 +86,17 @@ function WeekCard({
   const bodyId = `rm-week-${week.publicId}`;
   const percent = progress ? Math.round(progress.percent) : null;
   const badge = state === "upcoming" ? null : WEEK_STATE[state];
+  // A finished current week keeps both facts: it is this week, and it is done.
+  const badgeLabel =
+    badge && state === "done" && current
+      ? `${WEEK_STATE.current.label} · ${badge.label}`
+      : badge?.label;
 
   return (
     <li
       className={cx(
         "week rm-week",
-        state === "current" && "is-current",
+        current && "is-current",
         state === "late" && "is-late",
         state === "done" && "is-done",
       )}
@@ -107,8 +114,8 @@ function WeekCard({
           </span>
           <span className="od-field">
             <span className="strong">
-              Tuần {week.weekNumber}{" "}
-              <span className="rm-dates">· {weekDates(week)}</span>
+              Tuần {week.weekNumber} ·{" "}
+              <span className="rm-dates">{weekDates(week)}</span>
             </span>
             <span className="small muted">
               {week.items.length} mục học
@@ -119,12 +126,12 @@ function WeekCard({
             {badge && (
               <span className={cx("chip", badge.chip)}>
                 <Icon name={badge.icon} />
-                {badge.label}
+                {badgeLabel}
               </span>
             )}
             {percent !== null && (
               <span className="progress week-mini" aria-hidden="true">
-                <span style={{ width: `${percent}%` } as CSSProperties} />
+                <span style={{ width: `${percent}%` }} />
               </span>
             )}
           </span>
@@ -202,6 +209,7 @@ export function RoadmapTimeline({
               key={week.publicId}
               week={week}
               state={state}
+              current={currentWeek === week.weekNumber}
               progress={weekProgress.get(week.weekNumber)}
               open={open}
               onToggleOpen={() =>
