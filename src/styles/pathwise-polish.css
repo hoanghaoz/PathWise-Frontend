@@ -1196,3 +1196,89 @@
   gap: var(--s-4, 4px);
   padding: var(--s-12) var(--s-16);
 }
+
+/* ---------- Onboarding: "Chặng n/4" progress header ---------- */
+.ob-progress {
+  display: grid;
+  gap: var(--s-12);
+  padding: var(--s-12) var(--s-16);
+  border: 1px solid var(--border);
+  border-radius: var(--r-panel);
+  background: var(--surface);
+}
+.ob-progress-title {
+  margin: 0;
+  font-size: var(--fs-14);
+  color: var(--ink-muted);
+}
+.ob-progress-title strong {
+  color: var(--ink);
+}
+/* Compact, always horizontal (four short legs fit a 375px screen). */
+.ob-path {
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--s-8);
+}
+.ob-path .jr-stop {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-8);
+}
+.ob-path .jr-stop:not(:last-child)::before {
+  left: 40px;
+  right: calc(var(--s-8) * -1 + 4px);
+  top: 15px;
+  bottom: auto;
+  border-left: 0;
+  border-top: 2px dotted var(--jr-line);
+  transform-origin: left;
+}
+.ob-path .jr-dot {
+  width: 32px;
+  height: 32px;
+}
+.ob-path .jr-marker {
+  font-size: var(--fs-14);
+}
+.ob-path .jr-body,
+.ob-path .jr-stop--current .jr-body,
+.ob-path .jr-stop--locked .jr-body {
+  padding: 0;
+  gap: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.ob-path .jr-state {
+  font-size: var(--fs-12);
+}
+.ob-path .jr-label {
+  font-size: var(--fs-14);
+  line-height: 1.3;
+}
+.ob-path .jr-stop--locked .jr-label {
+  color: var(--ink);
+}
+.ob-path .jr-stop--locked .jr-state {
+  color: var(--ink-muted);
+}
+.ob-path .jr-stop--locked .jr-dot {
+  background: var(--surface);
+  border-color: var(--border-strong);
+  color: var(--ink-muted);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ob-path .jr-stop:not(:last-child)::before {
+    animation-name: jr-draw-x;
+  }
+}
+.ob-tally {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.ob-cheer {
+  margin: 0;
+  font-size: var(--fs-14);
+  color: var(--ink);
+}

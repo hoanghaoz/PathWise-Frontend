@@ -7,6 +7,7 @@ import Brand from "../../components/Brand";
 import SkipLink from "../../components/layout/SkipLink";
 import PageHead from "../../components/PageHead";
 import { SkeletonRows } from "../../components/Skeleton";
+import OnboardingProgress from "../../components/profile/OnboardingProgress";
 import ProfileFields from "../../components/profile/ProfileFields";
 import { useAuth } from "../../contexts/useAuth";
 import { useLearningProfile } from "../../contexts/useLearningProfile";
@@ -16,6 +17,7 @@ import { useLoad } from "../../hooks/useLoad";
 import { usePageTitle } from "../../hooks/usePageTitle";
 import { useProfileSelection } from "../../hooks/useProfileSelection";
 import { learningProfileService } from "../../services/learningProfileService";
+import { onboardingProgress } from "../../shared/onboardingProgress";
 import { handleApiError } from "../../shared/handleApiError";
 import { profileErrorMessage } from "../../shared/profileErrors";
 import { ROUTES } from "../../shared/routes";
@@ -43,6 +45,13 @@ const OnboardingPage = () => {
     idPrefix: "ob",
     initial: { deadline: "", hoursPerWeek: "" },
     rules: { deadline, hoursPerWeek },
+  });
+  const progress = onboardingProgress({
+    deadline: form.values.deadline,
+    hoursPerWeek: form.values.hoursPerWeek,
+    directionId: selection.directionId,
+    targetCount: selection.targetIds.length,
+    knownCount: selection.knownIds.length,
   });
   const [pickErrors, setPickErrors] = useState<{
     direction?: string;
@@ -90,7 +99,7 @@ const OnboardingPage = () => {
       form.setFormError(profileErrorMessage(apiError));
       return;
     }
-    showToast("Đã lưu hồ sơ học tập.");
+    showToast("Đã vạch xong lộ trình. Chặng đầu đã sẵn sàng.");
     await reload();
   });
 
@@ -140,6 +149,10 @@ const OnboardingPage = () => {
           )}
           {directions.status === "ready" && directions.data && (
             <form className="ob-form" noValidate onSubmit={onSubmit}>
+              <OnboardingProgress
+                done={progress.done}
+                current={progress.current}
+              />
               <FormAlert issues={form.issues} formError={form.formError} />
               <ProfileFields
                 deadline={form.field("deadline")}
@@ -150,10 +163,13 @@ const OnboardingPage = () => {
                 onboarding
               />
               <div className="sticky-bar">
-                <p className="tally" aria-live="polite">
-                  <strong>{selection.targetIds.length}</strong> kỹ năng mục tiêu
-                  · <strong>{selection.knownIds.length}</strong> đã biết
-                </p>
+                <div className="ob-tally">
+                  <p className="tally" aria-live="polite">
+                    <strong>{selection.targetIds.length}</strong> kỹ năng mục
+                    tiêu · <strong>{selection.knownIds.length}</strong> đã biết
+                  </p>
+                  <p className="ob-cheer">{progress.cheer}</p>
+                </div>
                 <SubmitButton loading={form.submitting} loadingText="Đang lưu…">
                   Lưu hồ sơ
                 </SubmitButton>
