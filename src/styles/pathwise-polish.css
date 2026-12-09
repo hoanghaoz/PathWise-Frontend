@@ -1147,13 +1147,6 @@
   min-width: 0;
 }
 
-/* Result preview: the graph (only) is desaturated so it reads as a sample.
-   A saturate filter keeps luminance, so node text stays above 4.5:1; the
-   legend is outside this wrapper and stays fully opaque. */
-.pv-muted svg {
-  filter: saturate(0.5);
-}
-
 /* Progress preview: ring beside static milestone rows. */
 .pv-progress {
   display: grid;

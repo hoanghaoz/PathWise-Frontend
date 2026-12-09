@@ -8,6 +8,7 @@ export const ROUTES = {
   resetPassword: "/reset-password",
   // Learner app
   onboarding: "/onboarding",
+  assessment: "/assessment",
   roadmap: "/roadmap",
   progress: "/progress",
   result: "/result",

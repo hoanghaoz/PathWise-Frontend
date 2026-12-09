@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Link, Navigate, Route, Routes } from "react-router-dom";
 
 import AppShell from "./components/layout/AppShell";
 import GuestOnly from "./components/routing/GuestOnly";
@@ -9,6 +9,9 @@ import AuthProvider from "./contexts/AuthProvider";
 import LearningProfileProvider from "./contexts/LearningProfileProvider";
 import ToastProvider from "./contexts/ToastProvider";
 import ComingSoonPage from "./pages/ComingSoonPage";
+import AssessmentPage from "./pages/assessment/AssessmentPage";
+import AssessmentResultPage from "./pages/assessment/AssessmentResultPage";
+import AdminContentPage from "./pages/admin/AdminContentPage";
 import AdminGraphPage from "./pages/admin/AdminGraphPage";
 import ForgotPasswordPage from "./pages/auth/ForgotPasswordPage";
 import LoginPage from "./pages/auth/LoginPage";
@@ -18,7 +21,6 @@ import LandingPage from "./pages/landing/LandingPage";
 import OnboardingPage from "./pages/onboarding/OnboardingPage";
 import ProfilePage from "./pages/profile/ProfilePage";
 import ProgressPreview from "./pages/previews/ProgressPreview";
-import ResultPreview from "./pages/previews/ResultPreview";
 import RoadmapPreview from "./pages/previews/RoadmapPreview";
 import { ROUTES } from "./shared/routes";
 
@@ -51,6 +53,8 @@ const App = () => (
                 <Route path={ROUTES.onboarding} element={<OnboardingPage />} />
               </Route>
               <Route element={<RequireProfile />}>
+                {/* Focused layout: no top nav while answering */}
+                <Route path={ROUTES.assessment} element={<AssessmentPage />} />
                 <Route element={<AppShell />}>
                   <Route
                     path={ROUTES.roadmap}
@@ -60,8 +64,16 @@ const App = () => (
                         title="Lộ trình học"
                         icon="route"
                         emptyTitle="Lộ trình của bạn sẽ hiện ở đây"
-                        text="Chúng tôi đang xây dựng phần này. Lộ trình theo tuần sẽ xuất hiện sau khi bạn làm quiz đầu vào và API học tập sẵn sàng."
+                        text="Chúng tôi đang xây dựng phần này. Lộ trình theo tuần sẽ xuất hiện sau khi bạn làm quiz đầu vào và API lộ trình sẵn sàng."
                         preview={<RoadmapPreview />}
+                        actions={
+                          <Link
+                            to={ROUTES.assessment}
+                            className="btn btn-primary"
+                          >
+                            Làm quiz đầu vào
+                          </Link>
+                        }
                       />
                     }
                   />
@@ -80,16 +92,7 @@ const App = () => (
                   />
                   <Route
                     path={ROUTES.result}
-                    element={
-                      <ComingSoonPage
-                        eyebrow="Đánh giá đầu vào"
-                        title="Kết quả đánh giá"
-                        icon="graph"
-                        emptyTitle="Kết quả của bạn sẽ hiện ở đây"
-                        text="Chúng tôi đang xây dựng phần này. Skill graph tô màu kỹ năng đã nắm, nắm một phần và chưa nắm sẽ xuất hiện sau quiz đầu vào."
-                        preview={<ResultPreview />}
-                      />
-                    }
+                    element={<AssessmentResultPage />}
                   />
                   <Route path={ROUTES.profile} element={<ProfilePage />} />
                 </Route>
@@ -114,15 +117,7 @@ const App = () => (
                 <Route path={ROUTES.adminGraph} element={<AdminGraphPage />} />
                 <Route
                   path={ROUTES.adminContent}
-                  element={
-                    <ComingSoonPage
-                      wide
-                      eyebrow="Quản trị"
-                      title="Tài liệu & câu hỏi"
-                      icon="layers"
-                      text="Quản lý bộ ba tài liệu và ba câu hỏi của mỗi kỹ năng, kèm import CSV."
-                    />
-                  }
+                  element={<AdminContentPage />}
                 />
                 <Route
                   path={ROUTES.adminStats}

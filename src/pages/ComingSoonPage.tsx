@@ -18,6 +18,8 @@ interface ComingSoonPageProps {
   emptyTitle?: string;
   /** Static, clearly labelled sample of what the screen will look like. */
   preview?: ReactNode;
+  /** Something the user can already do meanwhile, e.g. a button. */
+  actions?: ReactNode;
 }
 
 /**
@@ -32,6 +34,7 @@ const ComingSoonPage = ({
   wide = false,
   emptyTitle = "Màn hình đang được xây dựng",
   preview,
+  actions,
 }: ComingSoonPageProps) => {
   usePageTitle(title);
   const previewBadgeId = useId();
@@ -54,6 +57,7 @@ const ComingSoonPage = ({
         title={emptyTitle}
         text={text}
         preview={!preview}
+        actions={actions}
       />
     </div>
   );

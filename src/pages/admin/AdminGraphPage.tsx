@@ -10,7 +10,7 @@ import { usePageTitle } from "../../hooks/usePageTitle";
 import { skillGraphService } from "../../services/skillGraphService";
 import { toUserMessage } from "../../shared/apiErrorMessages";
 import { handleApiError } from "../../shared/handleApiError";
-import type { GraphSkill } from "../../shared/skillGraph";
+import { toGraphSkills } from "../../shared/skillGraph";
 import type { NormalizedApiError } from "../../types/commonTypes";
 import type { DirectionSkillGraph } from "../../types/skillGraphTypes";
 
@@ -31,19 +31,6 @@ const edgeErrorMessage = (error: NormalizedApiError): string => {
     return "Không tìm thấy kỹ năng hoặc quan hệ này. Hãy tải lại trang.";
   }
   return toUserMessage(error);
-};
-
-const toGraphSkills = (graph: DirectionSkillGraph): GraphSkill[] => {
-  const slugOf = new Map(graph.skills.map((s) => [s.publicId, s.slug]));
-  return graph.skills.map((skill) => ({
-    slug: skill.slug,
-    name: skill.name,
-    short: skill.name,
-    prereqs: graph.edges
-      .filter((e) => e.skillPublicId === skill.publicId)
-      .map((e) => slugOf.get(e.prerequisitePublicId))
-      .filter((slug): slug is string => slug !== undefined),
-  }));
 };
 
 interface EditorProps {
