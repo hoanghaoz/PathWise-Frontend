@@ -923,3 +923,232 @@
     transition: none;
   }
 }
+
+/* =====================================================================
+   Hành trình khám phá — journey primitives (JourneyPath, CompanionNote,
+   MilestoneRing). Vertical on phones; horizontal only from 768px up.
+   State is always carried by an icon and a text label, not colour alone.
+   ===================================================================== */
+.jr-path {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-16);
+  min-width: 0;
+}
+.jr-stop {
+  --jr-line: var(--border-strong);
+  position: relative;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: var(--s-12);
+  align-items: start;
+  min-width: 0;
+}
+.jr-stop--done {
+  --jr-line: var(--accent-strong);
+}
+
+/* Dotted connector to the next stop. */
+.jr-stop:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 19px;
+  top: 44px;
+  bottom: calc(var(--s-16) * -1 + 4px);
+  border-left: 2px dotted var(--jr-line);
+  transform-origin: top;
+}
+
+.jr-dot {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-pill);
+  border: 2px solid var(--not);
+  background: var(--not-soft);
+  color: var(--not);
+}
+.jr-dot .icon {
+  width: 18px;
+  height: 18px;
+}
+.jr-stop--done .jr-dot {
+  border-color: var(--mastered);
+  background: var(--mastered-soft);
+  color: var(--mastered);
+}
+.jr-stop--current .jr-dot {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--primary-ink);
+  box-shadow:
+    0 0 0 3px var(--surface),
+    0 0 0 5px var(--accent-strong);
+}
+
+.jr-body {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  padding: var(--s-8) var(--s-12);
+  border: 1px solid var(--border);
+  border-radius: var(--r-panel);
+  background: var(--surface);
+}
+.jr-stop--current .jr-body {
+  border-color: var(--accent-strong);
+  box-shadow: var(--shadow-1);
+}
+.jr-stop--locked .jr-body {
+  background: var(--surface-alt);
+}
+.jr-state {
+  font-size: var(--fs-12);
+  font-weight: 600;
+  color: var(--not);
+}
+.jr-stop--done .jr-state,
+.jr-stop--current .jr-state {
+  color: var(--accent-ink);
+}
+.jr-label {
+  font-size: var(--fs-16);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.jr-stop--locked .jr-label {
+  color: var(--ink-muted);
+}
+.jr-hint {
+  font-size: var(--fs-14);
+  color: var(--ink-muted);
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 768px) {
+  .jr-path--horizontal {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+  .jr-path--horizontal .jr-stop {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-12);
+  }
+  .jr-path--horizontal .jr-stop:not(:last-child)::before {
+    left: 48px;
+    right: calc(var(--s-16) * -1 + 8px);
+    top: 19px;
+    bottom: auto;
+    border-left: 0;
+    border-top: 2px dotted var(--jr-line);
+    transform-origin: left;
+  }
+}
+
+/* Companion: the bear beside a speech bubble. */
+.jr-companion {
+  display: flex;
+  align-items: center;
+  gap: var(--s-16);
+  min-width: 0;
+}
+.jr-mascot {
+  flex: none;
+  width: 72px;
+  height: auto;
+}
+.jr-bubble {
+  position: relative;
+  min-width: 0;
+  padding: var(--s-12) var(--s-16);
+  border: 1px solid var(--border);
+  border-radius: var(--r-panel);
+  background: var(--surface-alt);
+  color: var(--ink);
+  font-size: var(--fs-14);
+  overflow-wrap: anywhere;
+}
+.jr-bubble::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: -6px;
+  width: 10px;
+  height: 10px;
+  border-left: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-alt);
+  transform: translateY(-50%) rotate(45deg);
+}
+@media (min-width: 768px) {
+  .jr-mascot {
+    width: 88px;
+  }
+}
+
+/* Milestone ring: design `.ring`, with the fill in accent-strong. */
+.jr-ring {
+  display: grid;
+  justify-items: center;
+  gap: var(--s-8);
+  margin: 0;
+}
+.jr-ring .ring .fg {
+  stroke: var(--accent-strong);
+}
+.jr-ring .ring text {
+  font-size: 22px;
+}
+.jr-ring .ring .jr-ring-unit {
+  font-size: 12px;
+  font-weight: 600;
+  fill: var(--ink-muted);
+}
+.jr-ring-label {
+  font-size: var(--fs-14);
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+@keyframes jr-draw-y {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes jr-draw-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes jr-ring-fill {
+  from {
+    stroke-dashoffset: 100;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .jr-stop {
+    --jr-delay: calc(var(--i, 0) * 90ms);
+    animation: rise-in 420ms var(--ease-out-quint) var(--jr-delay) both;
+  }
+  .jr-dot {
+    animation: pop 420ms var(--ease-spring) calc(var(--jr-delay) + 120ms) both;
+  }
+  .jr-stop:not(:last-child)::before {
+    animation: jr-draw-y 480ms var(--ease-out-quint)
+      calc(var(--jr-delay) + 200ms) both;
+  }
+  .jr-path--horizontal .jr-stop:not(:last-child)::before {
+    animation-name: jr-draw-x;
+  }
+  .jr-bubble {
+    animation: rise-in 420ms var(--ease-out-quint) 120ms both;
+  }
+  .jr-ring .ring .fg {
+    animation: jr-ring-fill 700ms var(--ease-out-quint) 150ms both;
+  }
+}

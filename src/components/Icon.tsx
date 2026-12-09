@@ -74,6 +74,24 @@ const PATHS = {
       <path d="m9 12 2 2 4-4" />
     </>
   ),
+  flag: (
+    <>
+      <path d="M5 22V4" />
+      <path d="M5 4h13l-2.5 4 2.5 4H5" />
+    </>
+  ),
+  lock: (
+    <>
+      <rect x="4" y="11" width="16" height="10" rx="2" />
+      <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+    </>
+  ),
+  sparkle: (
+    <>
+      <path d="m11 3 1.8 5.2L18 10l-5.2 1.8L11 17l-1.8-5.2L4 10l5.2-1.8z" />
+      <path d="M19 15v6M16 18h6" />
+    </>
+  ),
 } satisfies Record<string, ReactNode>;
 
 export type IconName = keyof typeof PATHS;
