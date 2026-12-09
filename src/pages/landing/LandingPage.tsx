@@ -13,6 +13,7 @@ import { useAuth } from "../../contexts/useAuth";
 import { usePageTitle } from "../../hooks/usePageTitle";
 import { ROUTES, homePathFor } from "../../shared/routes";
 import { HERO_RESULTS, HERO_SKILLS, HERO_TARGETS } from "./heroGraph";
+import { HeroMap } from "./HeroMap";
 
 const STEPS = [
   [
@@ -34,7 +35,7 @@ const STEPS = [
 ];
 
 // The four steps as chặng. All neutral: this is an explainer, so only the
-// hero's "Bạn ở đây" marks a current position.
+// hero map's "Bạn ở đây" marks a current position.
 const STEP_STOPS: JourneyStop[] = STEPS.map(([label, hint], i) => ({
   id: `step-${i + 1}`,
   label,
@@ -43,18 +44,6 @@ const STEP_STOPS: JourneyStop[] = STEPS.map(([label, hint], i) => ({
   marker: String(i + 1),
   state: "locked",
 }));
-
-// Where the example learner stands on the hero graph.
-const HERO_STOPS: JourneyStop[] = [
-  { id: "done", label: "JS/TS & HTTP", state: "done" },
-  {
-    id: "here",
-    label: "Node.js & Express",
-    hint: "Bạn ở đây",
-    state: "current",
-  },
-  { id: "next", label: "NestJS cơ bản", state: "locked" },
-];
 
 const PRINCIPLES = [
   [
@@ -134,79 +123,91 @@ const LandingPage = () => {
         </header>
 
         <main id="main" tabIndex={-1}>
-          <section className="lp-section hero" aria-labelledby="page-title">
-            <div className="od-stack" style={odGap("24px")}>
-              <p className="eyebrow">
-                Lộ trình học cá nhân hóa cho sinh viên CNTT
-              </p>
-              <h1 id="page-title" tabIndex={-1}>
-                Biết mình đang ở đâu. Biết nên học gì tiếp theo.
-              </h1>
-              <p className="lead">
-                Pathwise kiểm tra trình độ thực tế của bạn trên một skill graph
-                do con người kiểm duyệt, rồi chia các kỹ năng còn thiếu thành kế
-                hoạch theo tuần vừa với thời gian rảnh của bạn.
-              </p>
-              <div className="hero-cta">
-                <Link className="btn btn-primary" to={enter}>
-                  {user ? "Mở lộ trình của tôi" : "Tạo lộ trình của tôi"}
-                  <Icon name="arrowR" />
-                </Link>
-                <button
-                  type="button"
-                  className="btn btn-secondary"
-                  onClick={() => scrollToSection("how")}
-                >
-                  Xem cách hoạt động
-                </button>
+          <div className="lp-hero-band">
+            <section
+              className="lp-section hero lp-leg lp-leg--start"
+              aria-labelledby="page-title"
+            >
+              <div className="od-stack" style={odGap("24px")}>
+                <p className="eyebrow">
+                  Lộ trình học cá nhân hóa cho sinh viên CNTT
+                </p>
+                <h1 id="page-title" tabIndex={-1}>
+                  Biết mình đang ở đâu. Biết nên học gì tiếp theo.
+                </h1>
+                <p className="lead">
+                  Pathwise kiểm tra trình độ thực tế của bạn trên một skill
+                  graph do con người kiểm duyệt, rồi chia các kỹ năng còn thiếu
+                  thành kế hoạch theo tuần vừa với thời gian rảnh của bạn.
+                </p>
+                <div className="hero-cta">
+                  <Link className="btn btn-primary" to={enter}>
+                    {user ? "Mở lộ trình của tôi" : "Tạo lộ trình của tôi"}
+                    <Icon name="arrowR" />
+                  </Link>
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    onClick={() => scrollToSection("how")}
+                  >
+                    Xem cách hoạt động
+                  </button>
+                </div>
+                {!user && (
+                  <p className="lp-hero-note">
+                    <Icon name="flag" />
+                    Chặng đầu tiên chỉ là khai báo mục tiêu, gồm 4 bước ngắn.
+                  </p>
+                )}
               </div>
-            </div>
-            <figure className="hero-visual">
-              <figcaption
-                className="od-row"
-                style={{ justifyContent: "space-between" }}
-              >
-                <span className="small strong">Ví dụ kết quả đánh giá</span>
-                <span className="chip">Backend Web</span>
-              </figcaption>
-              <SkillGraph
-                id="hero"
-                skills={HERO_SKILLS}
-                results={HERO_RESULTS}
-                targets={HERO_TARGETS}
-                reveal
-                vertical
-                label="Ví dụ kết quả đánh giá trên skill graph Backend Web"
-              />
-              <GraphLegend withTarget />
-              <JourneyPath
-                className="lp-hero-path"
-                orientation="horizontal"
-                stops={HERO_STOPS}
-                aria-label="Vị trí của bạn trên lộ trình ví dụ"
-              />
-            </figure>
-          </section>
+              <HeroMap />
+            </section>
+          </div>
 
-          <div className="lp-alt" id="how">
-            <section className="lp-section" aria-labelledby="how-h">
+          <div className="lp-alt lp-steps-band" id="how">
+            <section className="lp-section lp-leg" aria-labelledby="how-h">
               <div className="section-head">
                 <p className="eyebrow">Cách hoạt động</p>
                 <h2 id="how-h" tabIndex={-1}>
                   Bốn bước từ mục tiêu đến kế hoạch tuần
                 </h2>
+                <p className="muted">
+                  Mỗi chặng mở ra chặng tiếp theo. Bạn chỉ cần bắt đầu từ chặng
+                  1.
+                </p>
               </div>
-              <JourneyPath
-                className="lp-journey"
-                orientation="horizontal"
-                stops={STEP_STOPS}
-                aria-label="Bốn chặng từ mục tiêu đến kế hoạch tuần"
-              />
+              <div className="lp-steps">
+                <JourneyPath
+                  className="lp-journey"
+                  stops={STEP_STOPS}
+                  aria-label="Bốn chặng từ mục tiêu đến kế hoạch tuần"
+                />
+                <figure className="hero-visual lp-steps-graph">
+                  <figcaption
+                    className="od-row"
+                    style={{ justifyContent: "space-between" }}
+                  >
+                    <span className="small strong">
+                      Chặng 3: ví dụ kết quả đánh giá
+                    </span>
+                    <span className="chip">Backend Web</span>
+                  </figcaption>
+                  <SkillGraph
+                    id="hero"
+                    skills={HERO_SKILLS}
+                    results={HERO_RESULTS}
+                    targets={HERO_TARGETS}
+                    vertical
+                    label="Ví dụ kết quả đánh giá trên skill graph Backend Web"
+                  />
+                  <GraphLegend withTarget />
+                </figure>
+              </div>
             </section>
           </div>
 
           <section
-            className="lp-section"
+            className="lp-section lp-leg"
             id="principles"
             aria-labelledby="pr-h"
           >
@@ -227,9 +228,16 @@ const LandingPage = () => {
           </section>
 
           <div className="lp-cta-band">
-            <section className="lp-section lp-cta" aria-labelledby="cta-h">
+            <section
+              className="lp-section lp-cta lp-leg lp-leg--end"
+              aria-labelledby="cta-h"
+            >
               <div className="cta-grid">
                 <div className="od-stack" style={odGap("16px")}>
+                  <p className="eyebrow lp-cta-mark">
+                    <Icon name="flag" />
+                    Điểm xuất phát
+                  </p>
                   <h2 id="cta-h">
                     {user
                       ? "Chặng tiếp theo đang chờ bạn"
