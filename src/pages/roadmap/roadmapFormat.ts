@@ -33,7 +33,8 @@ export const basisText = (
 ): string | null => {
   const parts: string[] = [];
   if (deadline) parts.push(`cho hạn ${formatDay(deadline)}`);
-  if (hoursPerWeek !== null) parts.push(`với ${hoursPerWeek} giờ mỗi tuần`);
+  // `!= null` also covers a BE that predates the field (undefined at runtime).
+  if (hoursPerWeek != null) parts.push(`với ${hoursPerWeek} giờ mỗi tuần`);
   return parts.length > 0 ? `Lộ trình này được lập ${parts.join(" ")}.` : null;
 };
 
