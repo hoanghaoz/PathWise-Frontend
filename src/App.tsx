@@ -1,4 +1,4 @@
-import { BrowserRouter, Link, Navigate, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 
 import AppShell from "./components/layout/AppShell";
 import GuestOnly from "./components/routing/GuestOnly";
@@ -21,7 +21,7 @@ import LandingPage from "./pages/landing/LandingPage";
 import OnboardingPage from "./pages/onboarding/OnboardingPage";
 import ProfilePage from "./pages/profile/ProfilePage";
 import ProgressPreview from "./pages/previews/ProgressPreview";
-import RoadmapPreview from "./pages/previews/RoadmapPreview";
+import RoadmapPage from "./pages/roadmap/RoadmapPage";
 import { ROUTES } from "./shared/routes";
 
 const App = () => (
@@ -56,27 +56,7 @@ const App = () => (
                 {/* Focused layout: no top nav while answering */}
                 <Route path={ROUTES.assessment} element={<AssessmentPage />} />
                 <Route element={<AppShell />}>
-                  <Route
-                    path={ROUTES.roadmap}
-                    element={
-                      <ComingSoonPage
-                        eyebrow="Lộ trình"
-                        title="Lộ trình học"
-                        icon="route"
-                        emptyTitle="Lộ trình của bạn sẽ hiện ở đây"
-                        text="Chúng tôi đang xây dựng phần này. Lộ trình theo tuần sẽ xuất hiện sau khi bạn làm quiz đầu vào và API lộ trình sẵn sàng."
-                        preview={<RoadmapPreview />}
-                        actions={
-                          <Link
-                            to={ROUTES.assessment}
-                            className="btn btn-primary"
-                          >
-                            Làm quiz đầu vào
-                          </Link>
-                        }
-                      />
-                    }
-                  />
+                  <Route path={ROUTES.roadmap} element={<RoadmapPage />} />
                   <Route
                     path={ROUTES.progress}
                     element={
