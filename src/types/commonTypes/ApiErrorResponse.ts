@@ -11,6 +11,8 @@ export interface ApiErrorResponse {
   code: string;
   message: string;
   errors?: ValidationErrorDetail[];
+  /** Extra, endpoint-specific payload (e.g. INSUFFICIENT_TIME). */
+  details?: unknown;
   path: string;
   timestamp: string;
 }
@@ -28,4 +30,6 @@ export interface NormalizedApiError {
   message: string;
   /** Validation messages keyed by request field name. */
   fieldErrors: Record<string, string>;
+  /** Endpoint-specific payload from the error body; untrusted, validate before use. */
+  details?: unknown;
 }

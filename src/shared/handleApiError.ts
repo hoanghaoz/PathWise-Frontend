@@ -25,6 +25,7 @@ export const handleApiError = (error: unknown): NormalizedApiError => {
         code: body.code ?? error.response.statusText,
         message: body.message ?? error.message,
         fieldErrors,
+        details: body.details,
       };
     }
 
