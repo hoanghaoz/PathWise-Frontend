@@ -6,6 +6,8 @@ import GraphLegend from "../../components/graph/GraphLegend";
 import SkillGraph from "../../components/graph/SkillGraph";
 import Icon from "../../components/Icon";
 import SkipLink from "../../components/layout/SkipLink";
+import { JourneyPath } from "../../components/journey/JourneyPath";
+import type { JourneyStop } from "../../components/journey/JourneyPath";
 import Mascot from "../../components/Mascot";
 import { useAuth } from "../../contexts/useAuth";
 import { usePageTitle } from "../../hooks/usePageTitle";
@@ -29,6 +31,28 @@ const STEPS = [
     "Nhận lộ trình theo tuần",
     "Kỹ năng còn thiếu theo đúng thứ tự tiên quyết, vừa quỹ giờ của bạn, kèm 3 tài liệu đã kiểm duyệt cho mỗi kỹ năng.",
   ],
+];
+
+// The four steps as chặng: the first is where you start, the rest follow.
+const STEP_STOPS: JourneyStop[] = STEPS.map(([label, hint], i) => ({
+  id: `step-${i + 1}`,
+  label,
+  hint,
+  stateLabel: `Chặng ${i + 1}`,
+  marker: String(i + 1),
+  state: i === 0 ? "current" : "locked",
+}));
+
+// Where the example learner stands on the hero graph.
+const HERO_STOPS: JourneyStop[] = [
+  { id: "done", label: "JS/TS & HTTP", state: "done" },
+  {
+    id: "here",
+    label: "Node.js & Express",
+    hint: "Bạn ở đây",
+    state: "current",
+  },
+  { id: "next", label: "NestJS cơ bản", state: "locked" },
 ];
 
 const PRINCIPLES = [
@@ -154,6 +178,12 @@ const LandingPage = () => {
                 label="Ví dụ kết quả đánh giá trên skill graph Backend Web"
               />
               <GraphLegend withTarget />
+              <JourneyPath
+                className="lp-hero-path"
+                orientation="horizontal"
+                stops={HERO_STOPS}
+                aria-label="Vị trí của bạn trên lộ trình ví dụ"
+              />
             </figure>
           </section>
 
@@ -165,17 +195,12 @@ const LandingPage = () => {
                   Bốn bước từ mục tiêu đến kế hoạch tuần
                 </h2>
               </div>
-              <ol className="steps-rail list-reset">
-                {STEPS.map(([title, text], i) => (
-                  <li key={title} className="step-card">
-                    <span className="step-n" aria-hidden="true">
-                      {i + 1}
-                    </span>
-                    <h3>{title}</h3>
-                    <p className="small muted">{text}</p>
-                  </li>
-                ))}
-              </ol>
+              <JourneyPath
+                className="lp-journey"
+                orientation="horizontal"
+                stops={STEP_STOPS}
+                aria-label="Bốn chặng từ mục tiêu đến kế hoạch tuần"
+              />
             </section>
           </div>
 
@@ -204,14 +229,14 @@ const LandingPage = () => {
             <section className="lp-section lp-cta" aria-labelledby="cta-h">
               <div className="cta-grid">
                 <div className="od-stack" style={odGap("16px")}>
-                  <h2 id="cta-h">Bắt đầu từ chỗ bạn đang đứng</h2>
+                  <h2 id="cta-h">Bắt đầu chặng đầu tiên</h2>
                   <p className="lead">
-                    Khai báo mục tiêu, làm quiz đầu vào và nhận lộ trình theo
-                    tuần có thể theo dõi tiến độ.
+                    Bạn chỉ cần khai báo mục tiêu. Làm quiz đầu vào xong, bạn sẽ
+                    thấy mình đang đứng ở đâu và đi tiếp thế nào.
                   </p>
                   <div>
                     <Link className="btn btn-primary" to={enter}>
-                      {user ? "Mở lộ trình của tôi" : "Tạo tài khoản"}
+                      {user ? "Mở lộ trình của tôi" : "Bắt đầu chặng đầu tiên"}
                       <Icon name="arrowR" />
                     </Link>
                   </div>

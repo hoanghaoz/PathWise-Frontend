@@ -144,67 +144,6 @@
   border: 0;
 }
 
-/* The four steps are a real sequence: join them with a rail. */
-.steps-rail {
-  display: grid;
-  gap: var(--s-32);
-  grid-template-columns: minmax(0, 1fr);
-  counter-reset: none;
-}
-.steps-rail .step-card {
-  position: relative;
-  padding: 0 0 0 56px;
-  border-top: 0;
-  gap: var(--s-8);
-}
-.steps-rail .step-n {
-  position: absolute;
-  left: 0;
-  top: 0;
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: var(--primary);
-  color: #fff;
-  font-family: inherit;
-  font-size: var(--fs-16);
-  font-weight: 700;
-  box-shadow: 0 0 0 4px var(--surface-alt);
-}
-.steps-rail .step-card:not(:last-child)::before {
-  content: "";
-  position: absolute;
-  left: 19px;
-  top: 40px;
-  bottom: calc(var(--s-32) * -1);
-  width: 2px;
-  background: var(--border-strong);
-}
-.steps-rail h3 {
-  font-size: var(--fs-18);
-  padding-top: var(--s-8);
-}
-@media (min-width: 1024px) {
-  .steps-rail {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--s-24);
-  }
-  .steps-rail .step-card {
-    padding: 56px 0 0;
-  }
-  .steps-rail .step-card:not(:last-child)::before {
-    left: 48px;
-    right: calc(var(--s-24) * -1);
-    top: 19px;
-    bottom: auto;
-    width: auto;
-    height: 2px;
-  }
-}
-
 @media (min-width: 768px) {
   .principles-row > div {
     border-top: 0;
@@ -1217,4 +1156,43 @@
     grid-template-columns: 160px minmax(0, 1fr);
     gap: var(--s-24);
   }
+}
+
+/* ---------- Landing journey ---------- */
+.jr-marker {
+  font-size: var(--fs-16);
+  font-weight: 700;
+  line-height: 1;
+}
+/* Hero: "Bạn ở đây" strip under the sample graph. */
+.lp-hero-path {
+  margin-top: var(--s-16);
+  padding-top: var(--s-16);
+  border-top: 1px solid var(--border);
+}
+.lp-hero-path .jr-stop--current .jr-hint {
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+/* "Bốn bước": upcoming chặng are readable, not greyed out. */
+.lp-journey .jr-stop--locked .jr-body {
+  background: var(--surface);
+}
+.lp-journey .jr-stop--locked .jr-label {
+  color: var(--ink);
+}
+.lp-journey .jr-stop--locked .jr-state {
+  color: var(--ink-muted);
+}
+.lp-journey .jr-stop--locked .jr-dot {
+  background: var(--surface);
+  border-color: var(--border-strong);
+  color: var(--ink-muted);
+}
+.lp-journey .jr-label {
+  font-size: var(--fs-18);
+}
+.lp-journey .jr-body {
+  gap: var(--s-4, 4px);
+  padding: var(--s-12) var(--s-16);
 }

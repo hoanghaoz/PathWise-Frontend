@@ -8,6 +8,10 @@ export type JourneyStop = {
   id: string;
   label: string;
   hint?: string;
+  /** Replaces the default state text ("Đang đi"...), e.g. "Chặng 1". */
+  stateLabel?: string;
+  /** Replaces the state icon inside the dot, e.g. a step number. */
+  marker?: string;
   state: "done" | "current" | "locked";
 };
 
@@ -59,10 +63,16 @@ export function JourneyPath({
           aria-current={stop.state === "current" ? "step" : undefined}
         >
           <span className="jr-dot">
-            <Icon name={STATE_ICON[stop.state]} />
+            {stop.marker ? (
+              <span className="jr-marker">{stop.marker}</span>
+            ) : (
+              <Icon name={STATE_ICON[stop.state]} />
+            )}
           </span>
           <div className="jr-body">
-            <span className="jr-state">{STATE_LABEL[stop.state]}</span>
+            <span className="jr-state">
+              {stop.stateLabel ?? STATE_LABEL[stop.state]}
+            </span>
             <strong className="jr-label">{stop.label}</strong>
             {stop.hint ? <span className="jr-hint">{stop.hint}</span> : null}
           </div>
