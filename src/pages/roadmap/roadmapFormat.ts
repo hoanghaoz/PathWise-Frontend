@@ -20,6 +20,23 @@ export const formatDayMonth = (day: string): string => {
   return month && date ? `${date}/${month}` : day;
 };
 
+/** '2026-12-09' -> "09/12/2026" (parsed from the parts, no time zone shift). */
+export const formatDay = (day: string): string => {
+  const [year, month, date] = day.split("-");
+  return year && month && date ? `${date}/${month}/${year}` : day;
+};
+
+/** What the plan was built for; each missing value is simply left out. */
+export const basisText = (
+  deadline: string | null,
+  hoursPerWeek: number | null,
+): string | null => {
+  const parts: string[] = [];
+  if (deadline) parts.push(`cho hạn ${formatDay(deadline)}`);
+  if (hoursPerWeek !== null) parts.push(`với ${hoursPerWeek} giờ mỗi tuần`);
+  return parts.length > 0 ? `Lộ trình này được lập ${parts.join(" ")}.` : null;
+};
+
 /** "16/12–22/12" */
 export const weekDates = (week: Week): string =>
   `${formatDayMonth(week.startDate)}–${formatDayMonth(week.endDate)}`;
