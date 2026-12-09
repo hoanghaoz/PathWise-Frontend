@@ -161,7 +161,7 @@ const daysLeftLabel = (iso: string) => {
     return {
       text: `Còn ${days} ngày`,
       late: false,
-      note: "Mỗi tuần một chút, bạn sẽ tới điểm đến đúng hẹn.",
+      note: "Số ngày còn lại tính từ hôm nay đến hạn bạn đã đặt.",
     };
   }
   return {
@@ -209,7 +209,7 @@ const Summary = ({ profile }: { profile: LearningProfile }) => {
         <div className="lp-metric">
           <span className="cap">Giờ mỗi tuần</span>
           <span className="val">{profile.hoursPerWeek} giờ</span>
-          <span className="sub">Nhịp học đều và vừa sức</span>
+          <span className="sub">Số giờ bạn dành cho việc học mỗi tuần</span>
         </div>
       </div>
       <CompanionNote className="lp-note">{left.note}</CompanionNote>

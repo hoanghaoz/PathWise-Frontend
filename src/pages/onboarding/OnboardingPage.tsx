@@ -99,7 +99,7 @@ const OnboardingPage = () => {
       form.setFormError(profileErrorMessage(apiError));
       return;
     }
-    showToast("Đã vạch xong lộ trình. Chặng đầu đã sẵn sàng.");
+    showToast("Đã lưu hồ sơ học tập. Bước tiếp theo là quiz đầu vào.");
     await reload();
   });
 

@@ -1,5 +1,3 @@
-import { useId } from "react";
-
 /**
  * Progress ring over the design's `.ring`. `pathLength="100"` lets the dash
  * values be plain percentages whatever the radius is.
@@ -15,17 +13,11 @@ export function MilestoneRing({
 }) {
   const safeTotal = total > 0 ? Math.floor(total) : 0;
   const safeDone = Math.min(Math.max(Math.floor(done) || 0, 0), safeTotal);
-  const captionId = useId();
   const percent = safeTotal > 0 ? (safeDone / safeTotal) * 100 : 0;
 
   return (
     <figure className="jr-ring">
-      <svg
-        className="ring"
-        viewBox="0 0 120 120"
-        role="img"
-        aria-labelledby={captionId}
-      >
+      <svg className="ring" viewBox="0 0 120 120" aria-hidden="true">
         <circle className="bg" cx="60" cy="60" r="50" />
         <circle
           className="fg"
@@ -49,7 +41,7 @@ export function MilestoneRing({
           chặng
         </text>
       </svg>
-      <figcaption id={captionId} className="jr-ring-label">
+      <figcaption className="jr-ring-label">
         {label}: {safeDone}/{safeTotal} chặng
       </figcaption>
     </figure>

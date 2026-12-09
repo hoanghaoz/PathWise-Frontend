@@ -20,7 +20,7 @@ const CHEERS = [
   "Tốt rồi. Giờ chọn hướng bạn muốn đi.",
   "Gần tới rồi. Chọn kỹ năng bạn muốn đạt.",
   "Mục tiêu đã rõ. Đánh dấu kỹ năng đã biết nếu có, rồi lưu hồ sơ.",
-  "Đã đủ bốn chặng. Lưu hồ sơ để vạch lộ trình.",
+  "Đã đủ bốn chặng. Lưu hồ sơ để PathWise chuẩn bị lộ trình.",
 ];
 
 /**

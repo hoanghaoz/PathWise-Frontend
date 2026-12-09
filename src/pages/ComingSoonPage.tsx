@@ -1,3 +1,4 @@
+import { useId } from "react";
 import type { ReactNode } from "react";
 
 import EmptyState from "../components/EmptyState";
@@ -33,12 +34,15 @@ const ComingSoonPage = ({
   preview,
 }: ComingSoonPageProps) => {
   usePageTitle(title);
+  const previewBadgeId = useId();
   return (
     <div className={cx("page", wide && "page-wide")}>
       <PageHead eyebrow={eyebrow} title={title} />
       {preview ? (
-        <section className="pv-frame" aria-label="Bản xem trước">
-          <span className="chip pv-badge">Bản xem trước</span>
+        <section className="pv-frame" aria-labelledby={previewBadgeId}>
+          <span id={previewBadgeId} className="chip pv-badge">
+            Bản xem trước
+          </span>
           <p className="small muted">
             Dữ liệu mẫu để bạn hình dung màn hình này, chưa phải của bạn.
           </p>
