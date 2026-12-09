@@ -1700,9 +1700,6 @@
   flex: 1 1 16rem;
   max-width: 52ch;
 }
-.rm-generating:empty {
-  display: none;
-}
 .rm-generating {
   display: flex;
   align-items: flex-start;
@@ -1713,6 +1710,18 @@
   background: var(--surface-alt);
   color: var(--ink);
   font-size: var(--fs-14);
+}
+/* Kept in the DOM (and the accessibility tree) while empty, so the polite
+   live region exists before its text arrives; just takes no space. */
+.rm-generating:empty {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 .rm-generating .spinner {
   width: 16px;

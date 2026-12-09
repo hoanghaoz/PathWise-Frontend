@@ -142,12 +142,17 @@ const RoadmapPage = () => {
   };
 
   const toggleItem = async (item: Item, done: boolean) => {
-    const base = load.data?.roadmap;
-    if (!base || pending.has(item.publicId)) return;
+    // The roadmap on screen: after a first generation or a regenerate it
+    // lives only in `changes`, not in what was loaded.
+    if (!roadmap || pending.has(item.publicId)) return;
+    const roadmapId = roadmap.publicId;
+    const loaded = load.data?.roadmap ?? null;
     const status: ItemStatus = done ? "DONE" : "TODO";
     const apply = (s: ItemStatus, completedAt: string | null) =>
       setChanges((prev) => {
-        const current = prev.roadmap ?? base;
+        const current = prev.roadmap !== undefined ? prev.roadmap : loaded;
+        // Replaced meanwhile (regenerated): leave the new roadmap alone.
+        if (!current || current.publicId !== roadmapId) return prev;
         return {
           ...prev,
           roadmap: setItem(current, item.publicId, s, completedAt),

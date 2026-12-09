@@ -181,7 +181,11 @@ export function RoadmapTimeline({
   );
 
   return (
-    <section className="od-stack" aria-labelledby="rm-weeks-title">
+    <section
+      className="od-stack"
+      aria-labelledby="rm-weeks-title"
+      aria-busy={locked || undefined}
+    >
       <h2 id="rm-weeks-title" className="h3">
         Các tuần học
       </h2>

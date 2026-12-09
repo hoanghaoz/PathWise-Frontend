@@ -52,7 +52,6 @@ export function RoadmapSummary({
     <section
       className="card card-pad rm-summary"
       aria-labelledby="rm-summary-title"
-      aria-busy={generating || undefined}
     >
       <h2 id="rm-summary-title" className="sr-only">
         Tổng quan lộ trình
