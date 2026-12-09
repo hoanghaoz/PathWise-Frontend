@@ -2,6 +2,8 @@ import { useState } from "react";
 
 import FormAlert from "../../components/form/FormAlert";
 import SubmitButton from "../../components/form/SubmitButton";
+import Icon from "../../components/Icon";
+import { CompanionNote } from "../../components/journey/CompanionNote";
 import ProfileFields from "../../components/profile/ProfileFields";
 import { SkeletonRows } from "../../components/Skeleton";
 import { useLearningProfile } from "../../contexts/useLearningProfile";
@@ -11,6 +13,7 @@ import { useLoad } from "../../hooks/useLoad";
 import { sameIds, useProfileSelection } from "../../hooks/useProfileSelection";
 import { learningProfileService } from "../../services/learningProfileService";
 import { skillGraphService } from "../../services/skillGraphService";
+import { cx } from "../../shared/cx";
 import { handleApiError } from "../../shared/handleApiError";
 import { profileErrorMessage } from "../../shared/profileErrors";
 import { deadline, hoursPerWeek } from "../../shared/validators";
@@ -147,9 +150,25 @@ const daysLeftLabel = (iso: string) => {
   const days = Math.round(
     (new Date(`${iso}T00:00:00`).getTime() - today.getTime()) / 86_400_000,
   );
-  if (days === 0) return { text: "Hạn là hôm nay", late: false };
-  if (days > 0) return { text: `Còn ${days} ngày`, late: false };
-  return { text: `Quá hạn ${-days} ngày`, late: true };
+  if (days === 0) {
+    return {
+      text: "Hạn là hôm nay",
+      late: false,
+      note: "Hôm nay là ngày hẹn với điểm đến của bạn.",
+    };
+  }
+  if (days > 0) {
+    return {
+      text: `Còn ${days} ngày`,
+      late: false,
+      note: "Mỗi tuần một chút, bạn sẽ tới điểm đến đúng hẹn.",
+    };
+  }
+  return {
+    text: `Quá hạn ${-days} ngày`,
+    late: true,
+    note: "Hạn cũ đã qua. Bạn có thể đặt hạn mới bằng nút Chỉnh sửa.",
+  };
 };
 
 const SkillChips = ({ title, skills }: { title: string; skills: Skill[] }) => (
@@ -175,19 +194,25 @@ const Summary = ({ profile }: { profile: LearningProfile }) => {
     <div className="lp-summary swap-in">
       <div className="lp-metrics">
         <div className="lp-metric">
-          <span className="cap">Hướng học</span>
+          <span className="cap">Điểm đến</span>
           <span className="val">{profile.direction.name}</span>
+          <span className="sub">Hướng học bạn đã chọn</span>
         </div>
-        <div className="lp-metric">
-          <span className="cap">Hạn hoàn thành</span>
+        <div className={cx("lp-metric", left.late && "lp-metric--late")}>
+          <span className="cap">Hạn tới điểm đến</span>
           <span className="val">{formatDate(profile.deadline)}</span>
-          <span className="sub">{left.text}</span>
+          <span className="sub">
+            {left.late && <Icon name="alert" />}
+            {left.text}
+          </span>
         </div>
         <div className="lp-metric">
-          <span className="cap">Thời gian mỗi tuần</span>
+          <span className="cap">Giờ mỗi tuần</span>
           <span className="val">{profile.hoursPerWeek} giờ</span>
+          <span className="sub">Nhịp học đều và vừa sức</span>
         </div>
       </div>
+      <CompanionNote className="lp-note">{left.note}</CompanionNote>
       <SkillChips title="Kỹ năng mục tiêu" skills={profile.targetSkills} />
       <SkillChips title="Kỹ năng đã biết" skills={profile.selfDeclaredSkills} />
     </div>

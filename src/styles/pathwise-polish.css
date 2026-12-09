@@ -224,6 +224,16 @@
   border-bottom-width: 3px;
   transition: color var(--dur-fast) var(--ease-out);
 }
+/* Phones and tablets: tighter links so all four learner tabs (incl. "Hồ sơ") fit. */
+@media (max-width: 899px) {
+  .tn-link {
+    padding: 0 var(--s-8);
+    font-size: var(--fs-14);
+  }
+  .topnav-links {
+    gap: 0;
+  }
+}
 .topnav-user .avatar {
   width: 32px;
   height: 32px;
@@ -544,8 +554,27 @@
   font-variant-numeric: tabular-nums;
 }
 .lp-metric .sub {
+  display: flex;
+  align-items: center;
+  gap: var(--s-8);
   font-size: var(--fs-14);
   color: var(--ink-subtle);
+}
+/* Overdue: icon + the "Quá hạn" text carry the status, colour only reinforces. */
+.lp-metric--late {
+  border-left: 3px solid var(--danger);
+}
+.lp-metric--late .sub {
+  color: var(--danger);
+  font-weight: 600;
+}
+.lp-metric--late .sub .icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+.lp-note .jr-mascot {
+  width: 56px;
 }
 .chip-list {
   display: flex;
