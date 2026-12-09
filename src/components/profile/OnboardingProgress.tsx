@@ -23,20 +23,28 @@ const OnboardingProgress = ({
     };
   });
 
+  const allDone = done.every(Boolean);
+
   return (
-    <section className="ob-progress" aria-labelledby="ob-progress-h">
-      <p id="ob-progress-h" className="ob-progress-title">
-        <strong>
-          Chặng {current + 1}/{ONBOARDING_LEGS.length}
-        </strong>{" "}
-        · {ONBOARDING_LEGS[current]}
+    <div className="ob-progress">
+      <p className="ob-progress-title">
+        {allDone ? (
+          <strong>Đủ {ONBOARDING_LEGS.length} chặng</strong>
+        ) : (
+          <>
+            <strong>
+              Chặng {current + 1}/{ONBOARDING_LEGS.length}
+            </strong>{" "}
+            · {ONBOARDING_LEGS[current]}
+          </>
+        )}
       </p>
       <JourneyPath
         className="ob-path"
         stops={stops}
         aria-label="Bốn chặng của hồ sơ học tập"
       />
-    </section>
+    </div>
   );
 };
 
