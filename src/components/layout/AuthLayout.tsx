@@ -18,7 +18,7 @@ interface AuthLayoutProps {
   /** Show the "Đăng nhập | Đăng ký" tabs (login and register pages). */
   withTabs?: boolean;
   /**
-   * Login/register: show the journey map beside the card (>= 900px) or a
+   * Login/register: show the journey map beside the card (>= 960px) or a
    * route strip above it. The bear and `note` then move to the map.
    */
   journey?: AuthJourney;

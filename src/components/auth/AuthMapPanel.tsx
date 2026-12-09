@@ -15,7 +15,7 @@ type MapStop = {
   label: string;
   hint?: string;
   kind: "here" | "next" | "goal";
-  /** Horizontal position on the route track, 0 (left) to 1 (right). */
+  /** Horizontal position of the dot on the trail, in % of the scene width. */
   x: number;
 };
 
@@ -36,7 +36,7 @@ const COPY: Record<AuthJourney, JourneyCopy> = {
         state: "Bạn ở đây",
         label: "Đăng nhập",
         kind: "here",
-        x: 0,
+        x: 14,
       },
       {
         id: "back",
@@ -44,7 +44,7 @@ const COPY: Record<AuthJourney, JourneyCopy> = {
         label: "Quay lại chỗ bạn dừng",
         hint: "Hồ sơ và lộ trình lưu theo tài khoản",
         kind: "next",
-        x: 0.55,
+        x: 80,
       },
       {
         id: "mark",
@@ -52,14 +52,14 @@ const COPY: Record<AuthJourney, JourneyCopy> = {
         label: "Đánh dấu phần đã học",
         hint: "Tiến độ từng tuần được cập nhật",
         kind: "next",
-        x: 0.12,
+        x: 20,
       },
       {
         id: "goal",
         state: "Đích đến",
         label: "Kỹ năng mục tiêu",
         kind: "goal",
-        x: 0.68,
+        x: 78,
       },
     ],
     strip: ["Quay lại lộ trình", "Đánh dấu đã học", "Kỹ năng mục tiêu"],
@@ -72,7 +72,7 @@ const COPY: Record<AuthJourney, JourneyCopy> = {
         state: "Bạn ở đây",
         label: "Tạo tài khoản",
         kind: "here",
-        x: 0,
+        x: 14,
       },
       {
         id: "goal-setup",
@@ -80,7 +80,7 @@ const COPY: Record<AuthJourney, JourneyCopy> = {
         label: "Khai báo mục tiêu",
         hint: "Hướng học và kỹ năng muốn đạt",
         kind: "next",
-        x: 0.55,
+        x: 80,
       },
       {
         id: "quiz",
@@ -88,14 +88,14 @@ const COPY: Record<AuthJourney, JourneyCopy> = {
         label: "Làm quiz đầu vào",
         hint: "Biết bạn đã nắm kỹ năng nào",
         kind: "next",
-        x: 0.12,
+        x: 20,
       },
       {
         id: "roadmap",
         state: "Đích đến",
         label: "Nhận lộ trình theo tuần",
         kind: "goal",
-        x: 0.68,
+        x: 78,
       },
     ],
     strip: ["Khai báo mục tiêu", "Làm quiz đầu vào", "Nhận lộ trình tuần"],
@@ -108,28 +108,13 @@ const KIND_ICON: Record<MapStop["kind"], IconName> = {
   goal: "flag",
 };
 
-// Route in a 100×100 box stretched over the stop track; each stop sits at the
-// middle of its row and the curve leaves and enters every stop vertically.
-// It starts at the top edge, right under the bear's feet.
-const routePath = (stops: MapStop[]) => {
-  const point = (i: number) => ({
-    x: stops[i].x * 100,
-    y: ((i + 0.5) / stops.length) * 100,
-  });
-  let d = `M${point(0).x} 0 L${point(0).x} ${point(0).y}`;
-  for (let i = 1; i < stops.length; i += 1) {
-    const a = point(i - 1);
-    const b = point(i);
-    const bend = (b.y - a.y) * 0.6;
-    d += ` C${a.x} ${a.y + bend} ${b.x} ${b.y - bend} ${b.x} ${b.y}`;
-  }
-  return d;
-};
-
 /**
- * Desktop (>= 900px) side panel of the login/register screens: a short
- * winding route of what happens next, with the bear at the first stop.
- * Decoration is aria-hidden; the stops stay short real text.
+ * Desktop (>= 960px) scene of the login/register screens: one winding trail
+ * of what happens next, a vertical flow of stop rows. Each row (except the
+ * last) carries a connector segment drawn in its own 100x100 box, from this
+ * stop's dot to the next one's, so the trail follows however tall the rows
+ * grow. Decoration only (the lead and the form say the same), so the panel
+ * is aria-hidden and holds nothing focusable.
  */
 export function AuthMapPanel({
   journey,
@@ -139,46 +124,61 @@ export function AuthMapPanel({
   note?: string;
 }) {
   const { title, stops } = COPY[journey];
+  const first = stops[0];
   return (
-    <div className="am-panel">
-      <p className="am-title">{title}</p>
-      {note ? (
-        <CompanionNote className="am-companion">{note}</CompanionNote>
-      ) : (
-        <Mascot className="am-bear" />
-      )}
-      <div
-        className="am-field"
-        style={{ "--rows": stops.length } as CSSProperties}
-      >
-        <svg
-          className="am-route"
-          viewBox="0 0 100 100"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-          focusable="false"
-        >
-          <path d={routePath(stops)} />
-        </svg>
-        <ol className="am-stops" aria-label="Các chặng tiếp theo">
-          {stops.map((stop, i) => (
-            <li
-              key={stop.id}
-              className={cx("am-stop", `am-stop--${stop.kind}`)}
-              style={{ "--i": i, "--x": stop.x } as CSSProperties}
-            >
-              <span className="am-dot" aria-hidden="true">
-                <Icon name={KIND_ICON[stop.kind]} />
-              </span>
-              <span className="am-card">
-                <span className="am-state">{stop.state}</span>
-                <strong className="am-label">{stop.label}</strong>
-                {stop.hint ? (
-                  <span className="am-hint">{stop.hint}</span>
+    <div className="am-panel" aria-hidden="true">
+      <div className="am-scene">
+        <div className="am-head">
+          <p className="am-eyebrow">Hành trình của bạn</p>
+          <p className="am-title">{title}</p>
+        </div>
+        <div className="am-start" style={{ "--x": first.x } as CSSProperties}>
+          {note ? (
+            <CompanionNote className="am-companion">{note}</CompanionNote>
+          ) : (
+            <Mascot className="am-bear" />
+          )}
+        </div>
+        <ol className="am-stops">
+          {stops.map((stop, i) => {
+            const next = stops[i + 1];
+            return (
+              <li
+                key={stop.id}
+                className={cx(
+                  "am-stop",
+                  `am-stop--${stop.kind}`,
+                  stop.x > 50 && "am-stop--flip",
+                )}
+                style={{ "--i": i, "--x": stop.x } as CSSProperties}
+              >
+                {next ? (
+                  <svg
+                    className={cx("am-leg", i === 0 && "am-leg--solid")}
+                    viewBox="0 0 100 100"
+                    preserveAspectRatio="none"
+                    focusable="false"
+                  >
+                    <path
+                      d={`M${stop.x} 0 C${stop.x} 85 ${next.x} 15 ${next.x} 100`}
+                    />
+                  </svg>
                 ) : null}
-              </span>
-            </li>
-          ))}
+                <div className="am-row">
+                  <span className="am-dot">
+                    <Icon name={KIND_ICON[stop.kind]} />
+                  </span>
+                  <span className="am-text">
+                    <span className="am-state">{stop.state}</span>
+                    <strong className="am-label">{stop.label}</strong>
+                    {stop.hint ? (
+                      <span className="am-hint">{stop.hint}</span>
+                    ) : null}
+                  </span>
+                </div>
+              </li>
+            );
+          })}
         </ol>
       </div>
     </div>
@@ -186,7 +186,7 @@ export function AuthMapPanel({
 }
 
 /**
- * Phones/tablets (< 900px): a compact strip above the form, the bear then
+ * Phones/tablets (< 960px): a compact strip above the form, the bear then
  * three small stops. Purely decorative (the lead text says the same).
  */
 export function AuthRouteStrip({ journey }: { journey: AuthJourney }) {
