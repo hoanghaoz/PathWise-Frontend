@@ -25,5 +25,7 @@ Cả hai nằm sau `RequireAuth role="USER"` và `RequireProfile`: cần có h�
 - Bố cục dashboard, đồ thị mở dần và gợi ý "Nên học tiếp": xem `docs/result-dashboard.md`.
 - Chế độ "Danh sách" liệt kê kỹ năng theo trạng thái, kèm % câu đúng hoặc nhãn "Suy luận, không hỏi".
 - Nút "Làm lại quiz" mở phiên mới.
+- Dưới tiêu đề là mục "Nhận xét về bài làm" (`feedback` trong cùng response: tóm tắt, điểm mạnh, cần cải thiện, lời khuyên), do LLM viết. BE luôn trả giá trị (lỗi LLM thì trả nhận xét mặc định), nên FE không xử lý riêng. Lần đọc đầu của một phiên mất 1-3 giây, trong lúc đó cả màn hình hiện skeleton.
+- Nút "Xem lại câu sai" mở `ReviewModal`, gọi `GET /assessment/:sessionId/review` (chỉ khi phiên đã `COMPLETED`, nếu chưa thì 409). Mỗi câu sai hiện đủ các lựa chọn, đánh dấu "Bạn chọn" (`selectedIndex`) và "Đáp án đúng" (`correctIndex`), kèm giải thích; `explanation = null` thì ẩn phần giải thích. Lần gọi đầu mất khoảng 3 giây. Làm đúng hết thì `wrongAnswers` rỗng và hộp thoại báo như vậy.
 
 Trang Lộ trình (vẫn là màn "đang xây dựng") có nút "Làm quiz đầu vào" để người dùng mới biết bước tiếp theo.

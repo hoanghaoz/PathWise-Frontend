@@ -45,10 +45,38 @@ export interface SkillResult {
   score: number | null;
 }
 
+/** LLM-written comments on a finished quiz. Always present (never null). */
+export interface AssessmentFeedback {
+  summary: string;
+  /** At most 5. */
+  strengths: string[];
+  /** At most 5, root skills first. */
+  weaknesses: string[];
+  advice: string;
+}
+
 export interface AssessmentResult {
   sessionId: string;
   completedAt: string;
   questionsAsked: number;
   summary: { mastered: number; partial: number; notMastered: number };
   skills: SkillResult[];
+  feedback: AssessmentFeedback;
+}
+
+/** One wrong answer of a finished quiz, with the right one revealed. */
+export interface ReviewedAnswer {
+  question: AssessmentQuestion;
+  /** Index into `question.options` the learner picked. */
+  selectedIndex: number;
+  /** Index into `question.options` of the right answer. */
+  correctIndex: number;
+  /** Why the right answer is right; `null` when the LLM wrote nothing. */
+  explanation: string | null;
+}
+
+export interface AssessmentReview {
+  sessionId: string;
+  /** In the order asked; empty when every answer was right. */
+  wrongAnswers: ReviewedAnswer[];
 }
