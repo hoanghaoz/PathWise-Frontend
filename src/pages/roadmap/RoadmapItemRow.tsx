@@ -1,5 +1,9 @@
+import { Link } from "react-router-dom";
+
 import Icon from "../../components/Icon";
+import { useHasExercises } from "../../hooks/useHasExercises";
 import { cx } from "../../shared/cx";
+import { practicePath } from "../../shared/routes";
 import { TYPE_LABELS } from "../../types/resourceTypes";
 import type { Item, Resource } from "../../types/roadmapTypes";
 import { formatMinutes, itemLabel, partLabel } from "./roadmapFormat";
@@ -74,6 +78,8 @@ export function RoadmapItemRow({
   const resources = item.resources.slice(0, MAX_RESOURCES);
   const skillDone = parts !== undefined && parts.done === parts.total;
   const partsLeft = parts ? parts.total - parts.done : 0;
+  // Not while the roadmap is locked: generating, or an archived one.
+  const canPractice = useHasExercises(item.skill.slug, !locked);
 
   return (
     <li className={cx("rp-item", done && "is-done")}>
@@ -102,6 +108,14 @@ export function RoadmapItemRow({
           )}
           {done && !skillDone && partsLeft > 0 && (
             <span>Còn {partsLeft} phần nữa là xong kỹ năng</span>
+          )}
+          {canPractice && (
+            <Link
+              className="btn btn-ghost btn-sm"
+              to={practicePath(item.skill.slug, item.publicId)}
+            >
+              Luyện tập
+            </Link>
           )}
           {pending && (
             <span className="rm-saving">
