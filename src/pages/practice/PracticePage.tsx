@@ -47,11 +47,13 @@ const PracticePage = () => {
   const [passedIds, setPassedIds] = useState<ReadonlySet<string>>(new Set());
   const isPassed = (id: string, listed: boolean) => listed || passedIds.has(id);
 
+  // The default pick looks only at what the list said when it loaded, so
+  // passing an exercise does not jump the learner to the next one.
   const selectedId =
     exercises && exercises.length > 0
       ? (
           exercises.find((e) => e.publicId === wantedId) ??
-          exercises.find((e) => !isPassed(e.publicId, e.passed)) ??
+          exercises.find((e) => !e.passed) ??
           exercises[0]
         ).publicId
       : null;
