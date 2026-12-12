@@ -8,7 +8,9 @@
   --as-pad: clamp(12px, 2.2vw, 32px);
   /* The page and the photo panel paint the very same background, fixed to the
      viewport, so the panel is a window onto one continuous picture: the desk
-     goes on behind the white frame with no seam and no second copy. */
+     goes on behind the white frame with no seam and no second copy.
+     AuthLayout sets --as-bg-size and --as-bg-pos so that the frame's left edge
+     falls in the gap between the pen cup and the clock of the photo. */
   --as-bg-image:
     linear-gradient(
       to top,
@@ -23,19 +25,16 @@
   place-items: center;
   padding: var(--as-pad);
   background-image: var(--as-bg-image);
-  background-size:
-    100% 100%,
-    cover;
-  background-position:
-    0 0,
-    22% 50%;
+  background-size: var(--as-bg-size, 100% 100%, cover);
+  background-position: var(--as-bg-pos, 0 0, 22% 50%);
   background-repeat: no-repeat;
   background-attachment: fixed;
 }
 .as-frame {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  width: min(1240px, 100%);
+  /* 1240px, wider on big screens so the photo never has to be zoomed to line up */
+  width: min(100%, max(1240px, calc(100vw - 460px)));
   min-height: min(1000px, calc(100svh - 2 * var(--as-pad)));
   padding: 8px;
   border-radius: 36px;
@@ -55,12 +54,8 @@
   overflow: hidden;
   color: #fff;
   background-image: var(--as-bg-image);
-  background-size:
-    100% 100%,
-    cover;
-  background-position:
-    0 0,
-    22% 50%;
+  background-size: var(--as-bg-size, 100% 100%, cover);
+  background-position: var(--as-bg-pos, 0 0, 22% 50%);
   background-repeat: no-repeat;
   background-attachment: fixed;
 }
