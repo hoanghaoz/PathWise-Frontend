@@ -1,5 +1,7 @@
+import { lazy, Suspense } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 
+import { SkeletonRows } from "./components/Skeleton";
 import AppShell from "./components/layout/AppShell";
 import GuestOnly from "./components/routing/GuestOnly";
 import OnboardingOnly from "./components/routing/OnboardingOnly";
@@ -27,6 +29,9 @@ import RoadmapHistoryDetailPage from "./pages/roadmap/RoadmapHistoryDetailPage";
 import RoadmapHistoryPage from "./pages/roadmap/RoadmapHistoryPage";
 import RoadmapPage from "./pages/roadmap/RoadmapPage";
 import { ROUTES } from "./shared/routes";
+
+// Loaded on demand: it brings the code editor and the Markdown renderer.
+const PracticePage = lazy(() => import("./pages/practice/PracticePage"));
 
 const App = () => (
   <BrowserRouter>
@@ -70,6 +75,23 @@ const App = () => (
                     element={<RoadmapHistoryDetailPage />}
                   />
                   <Route path={ROUTES.progress} element={<ProgressPage />} />
+                  <Route
+                    path={ROUTES.practice}
+                    element={
+                      <Suspense
+                        fallback={
+                          <div className="page page-wide">
+                            <SkeletonRows
+                              rows={4}
+                              label="Đang tải trang luyện tập"
+                            />
+                          </div>
+                        }
+                      >
+                        <PracticePage />
+                      </Suspense>
+                    }
+                  />
                   <Route
                     path={ROUTES.result}
                     element={<AssessmentResultPage />}
