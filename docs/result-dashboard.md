@@ -42,3 +42,16 @@ Tên, chip trạng thái, mục tiêu, suy luận; ý nghĩa của trạng thái
 - Khi "Mở rộng tất cả", đồ thị đầy đủ vẫn nhiều đường chéo (giống bản cũ); luồng mở dần là cách xem chính.
 - Chưa thử trên thiết bị thật và trình đọc màn hình.
 - Màn quiz (`/assessment`) và onboarding vẫn là layout tập trung, cột hẹp, không nằm trong khung sidebar.
+
+## Lộ trình học (`/roadmap`)
+
+Cùng ngôn ngữ với Sơ đồ học tập: đầu trang `.rd-head` (icon, câu giải thích của lộ trình, dải đồi mờ, nút "Lịch sử lộ trình"), rồi một dải tiến độ không đóng khung, rồi một khung duy nhất. Logic (sinh, tạo lại, tick, quota, lỗi) giữ nguyên của Hạ trong `RoadmapPage.tsx`; chỉ phần hiển thị đổi. CSS tiền tố `rp-` trong `dashboard.css`.
+
+- **Dải tiến độ** (`RoadmapSummary.tsx`): một con số % lớn, thanh tiến độ, các thông tin phụ trên một dòng (kỹ năng xong, tuần hiện tại, ngày tạo), hạn và số giờ/tuần; nút "Tạo lại lộ trình" và số lượt còn lại ở bên phải.
+- **Con đường các tuần** (`RoadmapTimeline.tsx`, cột trái, dính khi cuộn): mỗi tuần là một trạm trên đường dọc. Đã xong: nút xanh có dấu tick và đoạn đường tô xanh; tuần này: nút có vòng sáng; đang chậm: nâu đất; sắp tới: viền xám. Trạng thái luôn có chữ đi kèm, không chỉ màu. Bàn phím: một điểm Tab cho cả danh sách, mũi tên lên/xuống, Home/End để đi giữa các tuần.
+- **Tuần đang chọn** (cột phải): ngày, tên tuần, trạng thái, % và tổng giờ, mục tiêu tuần, rồi từng mục học dạng hàng kẻ: ô tick tròn, tên kỹ năng, thời lượng, phần (nếu kỹ năng chia nhiều tuần), ghi chú và tối đa 3 tài liệu (ngôn ngữ, tiêu đề, loại, thời lượng, mở tab mới). Nút "Tuần trước / Tuần sau" ở cuối.
+- **Tuần hiện ra đầu tiên**: tuần sớm nhất còn bị chậm, nếu không thì tuần này; chọn một lần khi tiến độ tải xong, sau đó chỉ người học đổi, nên tick xong mục cuối không bị nhảy sang tuần khác.
+- **Dưới 900px**: các tuần thành một hàng cuộn ngang ở đầu khung, chi tiết tuần ở dưới.
+- **Lộ trình cũ** (`/roadmap/history/:id`) dùng cùng dải tiến độ và khung, chỉ xem, không tick được.
+
+Đã xem bằng Chrome headless với một lộ trình test 10 tuần (Backend Web, sinh qua BE với LLM tắt nên dùng câu giải thích dự phòng) ở 1620x900 và 390x844: tick một mục (5%, 1/13 kỹ năng, tuần 1 lên 44%), chuyển sang tuần 4, không tràn ngang ở 390px.
