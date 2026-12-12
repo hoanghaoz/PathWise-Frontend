@@ -12,8 +12,10 @@ import ComingSoonPage from "./pages/ComingSoonPage";
 import AssessmentPage from "./pages/assessment/AssessmentPage";
 import AssessmentResultPage from "./pages/assessment/AssessmentResultPage";
 import AdminContentPage from "./pages/admin/AdminContentPage";
+import AdminDirectionsPage from "./pages/admin/AdminDirectionsPage";
 import AdminGraphPage from "./pages/admin/AdminGraphPage";
 import AdminStatisticsPage from "./pages/admin/AdminStatisticsPage";
+import AdminSkillsPage from "./pages/admin/AdminSkillsPage";
 import ForgotPasswordPage from "./pages/auth/ForgotPasswordPage";
 import LoginPage from "./pages/auth/LoginPage";
 import RegisterPage from "./pages/auth/RegisterPage";
@@ -99,15 +101,11 @@ const App = () => (
               <Route element={<AppShell />}>
                 <Route
                   path={ROUTES.adminDirections}
-                  element={
-                    <ComingSoonPage
-                      wide
-                      eyebrow="Quản trị"
-                      title="Hướng học"
-                      icon="compass"
-                      text="Danh sách hướng học, mức độ hoàn thiện và người review sẽ được quản lý ở đây."
-                    />
-                  }
+                  element={<AdminDirectionsPage />}
+                />
+                <Route
+                  path={ROUTES.adminSkills}
+                  element={<AdminSkillsPage />}
                 />
                 <Route path={ROUTES.adminGraph} element={<AdminGraphPage />} />
                 <Route
