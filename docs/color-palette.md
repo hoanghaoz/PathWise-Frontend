@@ -16,6 +16,8 @@
 > | `--r-control` / `--r-card`                 | `4px`                           | `8px` / `12px`         |
 > | `--font-sans` / `--font-mono`              | Be Vietnam Pro / JetBrains Mono | Mona Sans / Geist Mono |
 >
+> Hình con gấu: `src/assets/pathwise-logo.png` (đầu và hoodie, vuông, dùng cho logo `Brand` và `public/favicon.png`) và `src/assets/pathwise-mascot.png` (cả khung cảnh, dùng cho `Mascot` ở màn đăng nhập và lúc dựng lộ trình). Cả hai cắt từ cùng một ảnh gốc; khi đổi ảnh, làm lại cả hai.
+>
 > Chữ nâu `#8B6F56` trên nền be chỉ đạt 4.2:1: dùng cho khối màu, icon, thanh tiến độ, chữ lớn; chữ nhỏ dùng `--accent-ink` hoặc `--ink`. Muốn đổi màu cả ứng dụng, sửa token trong `theme-forest.css` (và các khối `@theme` trong `src/index.css`), không sửa `pathwise.css`.
 
 Rút từ bản thiết kế `Giao-diện-Pathwise` (`styles.css`). File đó gồm 3 lớp chồng nhau, lớp sau ghi đè lớp trước:

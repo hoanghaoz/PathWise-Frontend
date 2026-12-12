@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { MouseEvent } from "react";
 import { Link } from "react-router-dom";
 
-import bear from "../../assets/pathwise-bear.png";
+import logo from "../../assets/pathwise-logo.png";
 import SkipLink from "../../components/layout/SkipLink";
 import { useAuth } from "../../contexts/useAuth";
 import { usePageTitle } from "../../hooks/usePageTitle";
@@ -107,7 +107,7 @@ const LandingPage = () => {
             to={ROUTES.landing}
             aria-label="PathWise — trang chủ"
           >
-            <img src={bear} width={547} height={478} alt="" />
+            <img src={logo} width={256} height={256} alt="" />
             PathWise
           </Link>
           <nav className="pwl-nav__links" aria-label="Chính">
@@ -347,7 +347,7 @@ const LandingPage = () => {
             <div className="pwl-links__grid">
               <div className="pwl-links__about">
                 <span className="pwl-brand">
-                  <img src={bear} width={547} height={478} alt="" />
+                  <img src={logo} width={256} height={256} alt="" />
                   PathWise
                 </span>
                 <p>Xếp kỹ năng IT còn thiếu thành lộ trình học theo tuần.</p>

@@ -1,4 +1,4 @@
-import bear from "../assets/pathwise-bear.png";
+import mascot from "../assets/pathwise-mascot.png";
 
 interface MascotProps {
   /** Design class that sizes the bear: "auth-mascot", "cta-mascot"… */
@@ -8,7 +8,7 @@ interface MascotProps {
 }
 
 const Mascot = ({ className, alt = "" }: MascotProps) => (
-  <img className={className} src={bear} width={547} height={478} alt={alt} />
+  <img className={className} src={mascot} width={960} height={579} alt={alt} />
 );
 
 export default Mascot;

@@ -175,3 +175,27 @@ a {
     background-size: 200% 100%;
   }
 }
+
+/* ---------- The bear: a square logo (head and hoodie) and a wide mascot scene ---------- */
+.brand-mark {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+@media (min-width: 768px) {
+  .brand-mark {
+    width: 44px;
+    height: 44px;
+  }
+}
+.auth-mascot {
+  width: min(260px, 80%);
+}
+.gen-mascot {
+  width: 180px;
+}
+@media (min-width: 640px) {
+  .gen-mascot {
+    width: 220px;
+  }
+}
