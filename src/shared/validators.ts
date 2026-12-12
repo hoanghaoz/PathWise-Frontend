@@ -88,3 +88,29 @@ export const matches =
     if (!value) return `Vui lòng nhập ${label}.`;
     return value === getOther() ? "" : "Mật khẩu nhập lại chưa khớp.";
   };
+
+// Catalog (admin directions / skills): mirrors catalog.request.dto.ts.
+const SLUG = /^[a-z0-9]+(?:_[a-z0-9]+)*$/;
+
+/** Optional slug: empty is fine (the backend derives it from the name). */
+export const optionalSlug: Validator = (value) => {
+  const v = value.trim();
+  if (!v) return "";
+  if (v.length > 255) return "Slug tối đa 255 ký tự.";
+  if (!SLUG.test(v)) {
+    return "Slug gồm chữ thường không dấu và số, nối bằng dấu gạch dưới (_), ví dụ: backend_web.";
+  }
+  return "";
+};
+
+/** Whole number in [min, max], e.g. skill difficulty 1-5 or hours 1-500. */
+export const intInRange =
+  (label: string, min: number, max: number): Validator =>
+  (value) => {
+    const v = value.trim();
+    if (!v) return `Vui lòng nhập ${label}.`;
+    if (!/^\d+$/.test(v) || Number(v) < min || Number(v) > max) {
+      return `${label[0].toUpperCase()}${label.slice(1)} là số nguyên từ ${min} đến ${max}.`;
+    }
+    return "";
+  };

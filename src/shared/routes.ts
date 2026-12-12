@@ -15,6 +15,7 @@ export const ROUTES = {
   profile: "/profile",
   // Admin app
   adminDirections: "/admin/directions",
+  adminSkills: "/admin/skills",
   adminGraph: "/admin/graph",
   adminContent: "/admin/content",
   adminStats: "/admin/stats",

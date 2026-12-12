@@ -18,6 +18,7 @@ const USER_NAV = [
 
 const ADMIN_NAV = [
   { to: ROUTES.adminDirections, label: "Hướng học" },
+  { to: ROUTES.adminSkills, label: "Kỹ năng" },
   { to: ROUTES.adminGraph, label: "Skill graph" },
   { to: ROUTES.adminContent, label: "Tài liệu & câu hỏi" },
   { to: ROUTES.adminStats, label: "Thống kê" },
