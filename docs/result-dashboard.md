@@ -2,14 +2,14 @@
 
 ## Khung ứng dụng (`components/layout/AppShell.tsx`)
 
-- Sidebar bên trái: logo, các màn hình (có icon), tài khoản và nút đăng xuất ở cuối. Vùng nội dung chiếm hết phần còn lại của cửa sổ; `.page`/`.page-wide` bên trong không còn bị giới hạn 1120/1320px. Trang dạng cài đặt (`.page-narrow`, ví dụ Hồ sơ) chia hai cột từ 1200px.
+- Sidebar bên trái: logo, các màn hình (có icon); chân sidebar là tranh đồi sương, rừng thông và con đường (`SideLandscape.tsx`, SVG vẽ tay theo tông Forest), dòng "Cố lên nhé!" (chỉ người học) và tài khoản trên nền xanh đậm. Cửa sổ thấp hơn 860px thì tranh cắt bớt phần trời, thấp hơn 680px thì ẩn tranh. Vùng nội dung chiếm hết phần còn lại của cửa sổ; `.page`/`.page-wide` bên trong không còn bị giới hạn 1120/1320px. Trang dạng cài đặt (`.page-narrow`, ví dụ Hồ sơ) chia hai cột từ 1200px.
 - Dưới 900px sidebar ẩn, thay bằng thanh trên cùng (logo, avatar, đăng xuất) và một hàng tab cuộn ngang.
 - Người học: Lộ trình học, Sơ đồ học tập (`/result`), Tiến độ, Hồ sơ. Admin: Hướng học, Skill graph, Tài liệu & câu hỏi, Thống kê.
 - CSS ở `src/styles/dashboard.css` (tiền tố `dsh-` cho khung, `xg-` cho đồ thị, `rd-` cho trang kết quả), chỉ dùng token nên theme Forest tự áp màu. Class `.topnav*` cũ trong `pathwise.css` không còn được dùng.
 
 ## Bố cục trang
 
-Từ trên xuống: ô tìm kỹ năng và nút "Làm lại quiz"; tiêu đề "Sơ đồ học tập" với ngày làm, số câu, số kỹ năng và nút chuyển Đồ thị/Danh sách; hàng chú giải có số lượng mỗi trạng thái, nút mở rộng/thu gọn tất cả và thu phóng; một khung chung gồm đồ thị (trái) và chi tiết kỹ năng (phải); cuối cùng là "Nên học tiếp".
+Từ trên xuống: ô tìm kỹ năng và nút "Làm lại quiz"; tiêu đề "Sơ đồ học tập" (phía sau có dải đồi mờ, `HeadHills.tsx`) với ngày làm, số câu, số kỹ năng và nút chuyển Đồ thị/Danh sách; hàng chú giải có số lượng mỗi trạng thái, nút mở rộng/thu gọn tất cả và thu phóng; một khung chung gồm đồ thị (trái) và chi tiết kỹ năng (phải); cuối cùng là "Nên học tiếp".
 
 Theo nguyên tắc hạn chế card của taste-skill: chỉ có **một khung** (đồ thị + chi tiết), không có hộp lồng hộp. Tiêu đề, chú giải và "Nên học tiếp" nằm thẳng trên nền; danh sách trong khung chi tiết và chế độ Danh sách dùng hàng kẻ 1px thay cho ô.
 

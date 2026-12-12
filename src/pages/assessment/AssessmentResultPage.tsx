@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import EmptyState from "../../components/EmptyState";
 import ExplorerGraph from "../../components/graph/ExplorerGraph";
 import Icon from "../../components/Icon";
+import HeadHills from "../../components/layout/HeadHills";
 import PageHead from "../../components/PageHead";
 import { SkeletonRows } from "../../components/Skeleton";
 import NextSkills from "./result/NextSkills";
@@ -169,6 +170,7 @@ const ResultBody = ({ result }: { result: AssessmentResult }) => {
       </div>
 
       <header className="rd-head">
+        <HeadHills />
         <span className="rd-head-icon" aria-hidden="true">
           <Icon name="graph" />
         </span>
