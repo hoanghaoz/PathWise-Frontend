@@ -5,6 +5,7 @@ import type {
   ItemStatus,
   ItemStatusResult,
   Roadmap,
+  RoadmapHistoryEntry,
   RoadmapProgress,
   RoadmapQuota,
 } from "../types/roadmapTypes";
@@ -30,6 +31,29 @@ export const roadmapService = {
     try {
       const { data } =
         await api.get<ApiSuccessResponse<Roadmap>>("/roadmap/active");
+      return data.data;
+    } catch (error) {
+      if (handleApiError(error).statusCode === 404) return null;
+      throw error;
+    }
+  },
+
+  /**
+   * The user's roadmaps without their weeks (ACTIVE and ARCHIVED, newest
+   * first, at most 50). A user with none gets an empty array, not a 404.
+   */
+  async listHistory(): Promise<RoadmapHistoryEntry[]> {
+    const { data } =
+      await api.get<ApiSuccessResponse<RoadmapHistoryEntry[]>>("/roadmap");
+    return data.data;
+  },
+
+  /** One of the user's roadmaps, ACTIVE or ARCHIVED; `null` on 404. */
+  async getById(publicId: string): Promise<Roadmap | null> {
+    try {
+      const { data } = await api.get<ApiSuccessResponse<Roadmap>>(
+        `/roadmap/${publicId}`,
+      );
       return data.data;
     } catch (error) {
       if (handleApiError(error).statusCode === 404) return null;

@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
+import { Link } from "react-router-dom";
+
 import PageHead from "../../components/PageHead";
 import { SkeletonRows } from "../../components/Skeleton";
 import { useLearningProfile } from "../../contexts/useLearningProfile";
@@ -9,6 +11,7 @@ import { usePageTitle } from "../../hooks/usePageTitle";
 import { roadmapService } from "../../services/roadmapService";
 import { handleApiError } from "../../shared/handleApiError";
 import { toRoadmapMessage } from "../../shared/roadmapErrors";
+import { ROUTES } from "../../shared/routes";
 import type { NormalizedApiError } from "../../types/commonTypes";
 import type {
   Item,
@@ -232,6 +235,11 @@ const RoadmapPage = () => {
           roadmap
             ? "Mỗi tuần là một chặng. Tick từng mục khi bạn học xong để PathWise theo kịp tiến độ của bạn."
             : undefined
+        }
+        actions={
+          <Link to={ROUTES.roadmapHistory} className="btn btn-secondary">
+            Lịch sử lộ trình
+          </Link>
         }
       />
 
