@@ -1,0 +1,44 @@
+# Sơ đồ học tập (`/result`) và khung ứng dụng
+
+## Khung ứng dụng (`components/layout/AppShell.tsx`)
+
+- Sidebar bên trái: logo, các màn hình (có icon), tài khoản và nút đăng xuất ở cuối. Vùng nội dung chiếm hết phần còn lại của cửa sổ; `.page`/`.page-wide` bên trong không còn bị giới hạn 1120/1320px. Trang dạng cài đặt (`.page-narrow`, ví dụ Hồ sơ) chia hai cột từ 1200px.
+- Dưới 900px sidebar ẩn, thay bằng thanh trên cùng (logo, avatar, đăng xuất) và một hàng tab cuộn ngang.
+- Người học: Lộ trình học, Sơ đồ học tập (`/result`), Tiến độ, Hồ sơ. Admin: Hướng học, Skill graph, Tài liệu & câu hỏi, Thống kê.
+- CSS ở `src/styles/dashboard.css` (tiền tố `dsh-` cho khung, `xg-` cho đồ thị, `rd-` cho trang kết quả), chỉ dùng token nên theme Forest tự áp màu. Class `.topnav*` cũ trong `pathwise.css` không còn được dùng.
+
+## Bố cục trang
+
+Từ trên xuống: ô tìm kỹ năng và nút "Làm lại quiz"; tiêu đề "Sơ đồ học tập" với ngày làm, số câu, số kỹ năng và nút chuyển Đồ thị/Danh sách; hàng chú giải có số lượng mỗi trạng thái, nút mở rộng/thu gọn tất cả và thu phóng; một khung chung gồm đồ thị (trái) và chi tiết kỹ năng (phải); cuối cùng là "Nên học tiếp".
+
+Theo nguyên tắc hạn chế card của taste-skill: chỉ có **một khung** (đồ thị + chi tiết), không có hộp lồng hộp. Tiêu đề, chú giải và "Nên học tiếp" nằm thẳng trên nền; danh sách trong khung chi tiết và chế độ Danh sách dùng hàng kẻ 1px thay cho ô.
+
+## Đồ thị mở dần
+
+Logic thuần ở `src/shared/graphExplore.ts`, vẽ ở `src/components/graph/ExplorerGraph.tsx` (SVG).
+
+- **Lúc đầu chỉ vẽ kỹ năng nền tảng** (không có tiên quyết). Bấm vào một kỹ năng thì chọn nó và vẽ tiếp các kỹ năng học sau nó; nút tròn `+N`/`−` ở mép phải chỉ mở hoặc thu gọn nhánh.
+- **Thứ tự ưu tiên: đã nắm > nắm một phần > chưa nắm** (rồi chưa đánh giá). Áp cho cột đầu, cho các kỹ năng con của mỗi nhánh, và cho thứ tự hiện dần khi vẽ.
+- Cột của một kỹ năng là đường dài nhất từ gốc trong phần đang vẽ, nên các cột liền nhau. Mỗi kỹ năng đặt gần ngang hàng với các kỹ năng cha đang vẽ, chồng lấn thì đẩy xuống.
+- Một kỹ năng có nhiều tiên quyết chỉ nối đường từ những kỹ năng cha đã được mở; danh sách đủ tiên quyết nằm ở khung chi tiết.
+- Tìm kiếm (không phân biệt dấu) hoặc bấm một kỹ năng trong khung chi tiết/"Nên học tiếp": mở một chuỗi tiên quyết từ gốc tới kỹ năng đó (`pathTo`), chọn nó và cuộn tới.
+- Bàn phím: mỗi kỹ năng và mỗi nút `+N` là một nút (Enter/Space). Khi bật giảm chuyển động, node và đường nối hiện ngay, không vẽ dần.
+
+## Khung chi tiết
+
+Tên, chip trạng thái, mục tiêu, suy luận; ý nghĩa của trạng thái với lộ trình; độ khó (1-2 Dễ, 3 Trung bình, 4-5 Khó) và thời lượng từ skill graph; % câu đúng nếu kỹ năng được hỏi; danh sách "Cần học trước" và "Mở ra sau khi học xong" (bấm để nhảy tới); nút vẽ tiếp/thu gọn nhánh. Khi chưa chọn gì: hướng dẫn ngắn và các kỹ năng mục tiêu.
+
+## Nên học tiếp
+
+`nextSkills()`: kỹ năng chưa nắm (hoặc nắm một phần) mà mọi tiên quyết đều đã nắm. Ưu tiên kỹ năng dẫn tới kỹ năng mục tiêu, rồi kỹ năng nắm một phần (học khoảng nửa thời gian), rồi dễ hơn và ngắn hơn. Tối đa 4. Đây là gợi ý tính ở FE từ kết quả quiz, không phải lộ trình do BE sinh; nút "Xem toàn bộ lộ trình" dẫn tới `/roadmap`.
+
+## Kiểm tra đã làm
+
+- `npm run lint` và `npm run build` qua.
+- Xem bằng Chrome headless với một tài khoản test có kết quả quiz (Backend Web) ở 1620x900, 1920x1080, 1024x768 và 390x844: mở dần từng nhánh, mở rộng tất cả, vừa khung, tìm "auth" (mở chuỗi tiên quyết và cuộn tới), chế độ Danh sách; không tràn ngang ở 390px. Trang Hồ sơ, Skill graph và Thống kê của admin trong khung mới.
+
+## Còn lại
+
+- Khi "Mở rộng tất cả", đồ thị đầy đủ vẫn nhiều đường chéo (giống bản cũ); luồng mở dần là cách xem chính.
+- Chưa thử trên thiết bị thật và trình đọc màn hình.
+- Màn quiz (`/assessment`) và onboarding vẫn là layout tập trung, cột hẹp, không nằm trong khung sidebar.

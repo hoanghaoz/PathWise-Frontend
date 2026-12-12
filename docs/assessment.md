@@ -7,7 +7,7 @@ Hai màn hình dùng API `/api/assessment` của PathWise-BE (xem `docs/assessme
 | Đường dẫn     | File                                        | Nội dung                                         |
 | ------------- | ------------------------------------------- | ------------------------------------------------ |
 | `/assessment` | `pages/assessment/AssessmentPage.tsx`       | Làm quiz, layout tập trung (không có thanh menu) |
-| `/result`     | `pages/assessment/AssessmentResultPage.tsx` | Kết quả của lần làm gần nhất                     |
+| `/result`     | `pages/assessment/AssessmentResultPage.tsx` | Sơ đồ học tập: kết quả của lần làm gần nhất      |
 
 Cả hai nằm sau `RequireAuth role="USER"` và `RequireProfile`: cần có hồ sơ học tập trước.
 
@@ -19,12 +19,11 @@ Cả hai nằm sau `RequireAuth role="USER"` và `RequireProfile`: cần có h�
 4. Câu trả lời đúng hay sai không được hiện ra cho người học; BE cũng không gửi đáp án đúng.
 5. Lỗi `409` (phiên hết hạn, hoặc hồ sơ vừa đổi giữa chừng) hiện thông báo và nút "Làm lại quiz", bấm vào thì gọi `start` lại để mở phiên mới.
 
-## Màn kết quả
+## Màn kết quả (Sơ đồ học tập)
 
 - Lấy từ `GET /assessment/latest`; `404` nghĩa là chưa làm quiz, màn hình hiện lời mời làm quiz.
-- Số kỹ năng theo ba trạng thái (đã nắm, nắm một phần, chưa nắm).
-- Skill graph của hướng học tô màu theo kết quả. Kỹ năng không nằm trong phạm vi quiz hiện "Chưa đánh giá". Viền nét đứt là kỹ năng suy luận (không hỏi), viền đậm là kỹ năng mục tiêu.
-- Danh sách chi tiết theo trạng thái, kèm % câu đúng hoặc nhãn "Suy luận, không hỏi".
+- Bố cục dashboard, đồ thị mở dần và gợi ý "Nên học tiếp": xem `docs/result-dashboard.md`.
+- Chế độ "Danh sách" liệt kê kỹ năng theo trạng thái, kèm % câu đúng hoặc nhãn "Suy luận, không hỏi".
 - Nút "Làm lại quiz" mở phiên mới.
 
 Trang Lộ trình (vẫn là màn "đang xây dựng") có nút "Làm quiz đầu vào" để người dùng mới biết bước tiếp theo.
