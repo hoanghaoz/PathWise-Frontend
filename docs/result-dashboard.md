@@ -68,7 +68,7 @@ Không còn đồ thị chằng chịt và form hai ô chọn. Trang làm việc
 - **Sửa quan hệ**: kỹ năng được chọn nằm giữa; bên trái là các kỹ năng cần học trước, bên phải là các kỹ năng nó mở ra, nối bằng đường cong có mũi tên. Dấu × bên mỗi kỹ năng bỏ quan hệ ngay; ô "+ Thêm" ở mỗi bên thêm ngay khi chọn. Bấm vào tên một kỹ năng bên cạnh để chuyển tiêu điểm sang nó.
 - **Chặn vòng lặp ngay trong danh sách chọn** (`graph/graphEdit.ts`): không đưa ra chính kỹ năng, kỹ năng đã có quan hệ, hay kỹ năng mà thêm vào sẽ tạo vòng. BE vẫn kiểm tra và lỗi 409/400/404 vẫn có thông báo như cũ.
 - Chưa chọn gì: ba số (kỹ năng, quan hệ, chưa có quan hệ) và danh sách "Nên xem trước" là các kỹ năng chưa có quan hệ nào.
-- **Toàn cảnh**: toàn bộ graph của hướng, vẽ bằng cùng đồ thị mở dần của trang Sơ đồ học tập (không có dấu trạng thái), có thu phóng; chọn một kỹ năng rồi bấm "Sửa quan hệ" để sang chế độ sửa.
+- **Toàn cảnh**: toàn bộ graph của hướng, vẽ bằng cùng đồ thị mở dần của trang Sơ đồ học tập (không có dấu trạng thái), có thu phóng. Bấm một kỹ năng thì **đường đi của nó nổi lên** (mọi kỹ năng nó cần và mọi kỹ năng cần nó, nét đậm, viền đậm) còn phần còn lại mờ đi (node 28%, đường 22%); nhánh đó cũng được mở ra nếu đang thu gọn. Bấm "Sửa quan hệ" để sang chế độ sửa kỹ năng đang chọn.
 - Dưới 760px ba cột xếp dọc, ẩn đường nối.
 - Đã thử trên DB thật: thêm một quan hệ rồi xóa lại (8 → 9 → 8 kỹ năng quanh NestJS), danh sách chọn không đưa ra kỹ năng đi sau (Authentication) cho mục "cần học trước".
 
@@ -80,3 +80,7 @@ Không còn đồ thị chằng chịt và form hai ô chọn. Trang làm việc
 - **Trang chủ** có token riêng `--pwl-*`, được khai báo lại dưới `html[data-theme="dark"] .pwl`; khung hero, avatar và nút chính có bản tối riêng. **Trang đăng nhập**: ảnh bàn làm việc được phủ lớp tối (biến `--as-bg-image`), khung trắng thành khung xanh đêm; cách căn khung với khe giữa cốc bút và đồng hồ không đổi.
 - **Bảng màu tối** ở `src/styles/theme-dark.css` (nền #0f1713, bề mặt #16211b, primary xanh sage nhạt #d9e7d2 chữ tối, nâu đất sáng #c8a583 cho "nắm một phần"): khai báo lại cùng các token của theme Forest, rồi vá những màu mà CSS cũ viết cứng (chip, cảnh báo, nền modal, toast, chữ trắng trên nền primary). Màu của tranh núi là biến `--ls-*` trên `.dsh-foot` để dùng chung một bản vẽ cho cả hai chế độ.
 - Đã xem ở chế độ tối: Sơ đồ học tập (đồ thị, chi tiết, danh sách), Lộ trình (và hộp thoại tạo lại), Hồ sơ, quiz, admin (Hướng học, Kỹ năng, Skill graph, Tài liệu, Thống kê), điện thoại 390px.
+
+## Trang Kỹ năng của admin: sắp xếp (`/admin/skills`)
+
+Bấm tiêu đề cột **Kỹ năng**, **Hướng học**, **Độ khó** hoặc **Giờ** để sắp xếp: lần đầu tăng dần (A-Z, thấp đến cao), bấm lại thì giảm dần (Z-A, cao đến thấp), cột đang sắp xếp có mũi tên và `aria-sort`. Cùng giá trị thì xếp theo tên. BE chỉ trả 20 dòng một trang và không có tham số sắp xếp, nên trang tải toàn bộ kết quả của bộ lọc (100 dòng một lần gọi) rồi sắp xếp và chia trang ở FE; nhờ vậy sắp xếp đúng trên mọi trang, không chỉ trang đang xem. Tìm kiếm và lọc theo hướng vẫn do BE làm. Đã thử trên 100 kỹ năng thật: độ khó tăng dần từ 1 ở trang 1 đến 5 ở trang 5, giảm dần thì ngược lại.

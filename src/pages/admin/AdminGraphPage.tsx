@@ -12,7 +12,7 @@ import { toUserMessage } from "../../shared/apiErrorMessages";
 import { cx } from "../../shared/cx";
 import { buildIndex, layoutExplore } from "../../shared/graphExplore";
 import { handleApiError } from "../../shared/handleApiError";
-import { toGraphSkills } from "../../shared/skillGraph";
+import { relatedSlugs, toGraphSkills } from "../../shared/skillGraph";
 import type { NormalizedApiError } from "../../types/commonTypes";
 import type { DirectionSkillGraph } from "../../types/skillGraphTypes";
 import FocusStage from "./graph/FocusStage";
@@ -76,6 +76,24 @@ const MapView = ({
     if (room > 0) setZoom(clamp(room / layout.width));
   };
   const chosen = selectedSlug ? index.bySlug.get(selectedSlug) : undefined;
+  // The path of the chosen skill: all it needs and all that needs it.
+  const focus = useMemo(
+    () =>
+      selectedSlug
+        ? new Set([selectedSlug, ...relatedSlugs(skills, selectedSlug)])
+        : null,
+    [skills, selectedSlug],
+  );
+  // Picking a skill also opens its path, so the whole path can be seen.
+  const pickSlug = (slug: string) => {
+    const path = new Set([slug, ...relatedSlugs(skills, slug)]);
+    setExpanded((prev) => {
+      const next = new Set(prev);
+      for (const s of path) if (index.children.has(s)) next.add(s);
+      return next;
+    });
+    onSelect(slug);
+  };
 
   return (
     <div className="ag-map">
@@ -129,7 +147,8 @@ const MapView = ({
           selected={selectedSlug}
           zoom={zoom}
           plain
-          onSelect={onSelect}
+          focus={focus}
+          onSelect={pickSlug}
           onToggle={toggle}
           label="Toàn bộ skill graph của hướng. Bấm một kỹ năng để chọn nó."
         />

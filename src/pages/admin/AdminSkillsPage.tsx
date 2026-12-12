@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import type { FormEvent } from "react";
 
 import EmptyState from "../../components/EmptyState";
@@ -10,10 +10,95 @@ import { useLoad } from "../../hooks/useLoad";
 import { usePageTitle } from "../../hooks/usePageTitle";
 import { catalogService } from "../../services/catalogService";
 import { handleApiError } from "../../shared/handleApiError";
-import type { AdminSkill } from "../../types/catalogTypes";
+import type { AdminSkill, AdminSkillListQuery } from "../../types/catalogTypes";
 import SkillFormModal from "./SkillFormModal";
 
 const PAGE_SIZE = 20;
+// The backend lists 20 at a time and cannot sort, so every match is loaded
+// (100 per request) and sorted and paged here: a sort then covers all pages.
+const FETCH_SIZE = 100;
+const MAX_FETCHES = 20;
+
+type SortKey = "name" | "direction" | "difficulty" | "hours";
+interface Sort {
+  key: SortKey;
+  dir: "asc" | "desc";
+}
+
+const loadAllSkills = async (
+  query: Pick<AdminSkillListQuery, "search" | "directionPublicId">,
+): Promise<AdminSkill[]> => {
+  const all: AdminSkill[] = [];
+  for (let page = 1; page <= MAX_FETCHES; page += 1) {
+    const result = await catalogService.listSkills({
+      ...query,
+      page,
+      pageSize: FETCH_SIZE,
+    });
+    all.push(...result.items);
+    if (all.length >= result.total || result.items.length === 0) break;
+  }
+  return all;
+};
+
+const byText = (a: string, b: string) => a.localeCompare(b, "vi");
+const directionText = (skill: AdminSkill) =>
+  skill.directions
+    .map((d) => d.name)
+    .sort(byText)
+    .join(", ");
+
+const COMPARE: Record<SortKey, (a: AdminSkill, b: AdminSkill) => number> = {
+  name: (a, b) => byText(a.name, b.name),
+  direction: (a, b) => byText(directionText(a), directionText(b)),
+  difficulty: (a, b) => a.difficulty - b.difficulty,
+  hours: (a, b) => a.estimatedHours - b.estimatedHours,
+};
+
+/** Column header that sorts on click: first ascending, then back and forth. */
+const SortHead = ({
+  label,
+  sortKey,
+  sort,
+  onSort,
+}: {
+  label: string;
+  sortKey: SortKey;
+  sort: Sort | null;
+  onSort: (key: SortKey) => void;
+}) => {
+  const active = sort?.key === sortKey ? sort.dir : null;
+  return (
+    <th
+      scope="col"
+      aria-sort={
+        active === "asc"
+          ? "ascending"
+          : active === "desc"
+            ? "descending"
+            : "none"
+      }
+    >
+      <button
+        type="button"
+        className={active ? "th-sort is-on" : "th-sort"}
+        onClick={() => onSort(sortKey)}
+      >
+        {label}
+        <Icon
+          name={
+            active === "asc"
+              ? "sortUp"
+              : active === "desc"
+                ? "sortDown"
+                : "sortBoth"
+          }
+          className="icon-sm"
+        />
+      </button>
+    </th>
+  );
+};
 
 type Dialog =
   { kind: "form"; skill?: AdminSkill } | { kind: "delete"; skill: AdminSkill };
@@ -26,6 +111,7 @@ const AdminSkillsPage = () => {
   const [search, setSearch] = useState("");
   const [directionId, setDirectionId] = useState("");
   const [page, setPage] = useState(1);
+  const [sort, setSort] = useState<Sort | null>(null);
   const [dialog, setDialog] = useState<Dialog | null>(null);
   const [deleting, setDeleting] = useState(false);
   // Bumped after every write so the table reloads.
@@ -34,20 +120,36 @@ const AdminSkillsPage = () => {
   const directions = useLoad(`directions|${version}`, () =>
     catalogService.listDirections(),
   );
-  const skills = useLoad(
-    `skills|${search}|${directionId}|${page}|${version}`,
-    () =>
-      catalogService.listSkills({
-        search: search.trim() || undefined,
-        directionPublicId: directionId || undefined,
-        page,
-        pageSize: PAGE_SIZE,
-      }),
+  const skills = useLoad(`skills|${search}|${directionId}|${version}`, () =>
+    loadAllSkills({
+      search: search.trim() || undefined,
+      directionPublicId: directionId || undefined,
+    }),
   );
 
-  const data = skills.data;
   const loading = skills.status === "loading";
-  const totalPages = data ? Math.max(1, Math.ceil(data.total / PAGE_SIZE)) : 1;
+  const sorted = useMemo(() => {
+    const list = skills.data ?? [];
+    if (!sort) return list;
+    const sign = sort.dir === "asc" ? 1 : -1;
+    // Ties fall back to the name, so equal rows keep a steady order.
+    return [...list].sort(
+      (a, b) => sign * COMPARE[sort.key](a, b) || byText(a.name, b.name),
+    );
+  }, [skills.data, sort]);
+  const totalPages = Math.max(1, Math.ceil(sorted.length / PAGE_SIZE));
+  const current = Math.min(page, totalPages);
+  const rows = sorted.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
+  const data = skills.data ? { items: rows, total: sorted.length } : undefined;
+
+  const onSort = (key: SortKey) => {
+    setPage(1);
+    setSort((prev) =>
+      prev?.key === key
+        ? { key, dir: prev.dir === "asc" ? "desc" : "asc" }
+        : { key, dir: "asc" },
+    );
+  };
 
   const onSearch = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -68,8 +170,6 @@ const AdminSkillsPage = () => {
       await catalogService.removeSkill(skill.publicId);
       setDialog(null);
       showToast("Đã xóa kỹ năng.");
-      // Deleting the last row of the last page leaves an empty page behind.
-      if (data && data.items.length === 1 && page > 1) setPage(page - 1);
       setVersion((v) => v + 1);
     } catch (e) {
       // 409 (still used by resources, questions, edges, profiles...): the
@@ -178,10 +278,30 @@ const AdminSkillsPage = () => {
                 <caption className="sr-only">Danh sách kỹ năng</caption>
                 <thead>
                   <tr>
-                    <th scope="col">Kỹ năng</th>
-                    <th scope="col">Hướng học</th>
-                    <th scope="col">Độ khó</th>
-                    <th scope="col">Giờ</th>
+                    <SortHead
+                      label="Kỹ năng"
+                      sortKey="name"
+                      sort={sort}
+                      onSort={onSort}
+                    />
+                    <SortHead
+                      label="Hướng học"
+                      sortKey="direction"
+                      sort={sort}
+                      onSort={onSort}
+                    />
+                    <SortHead
+                      label="Độ khó"
+                      sortKey="difficulty"
+                      sort={sort}
+                      onSort={onSort}
+                    />
+                    <SortHead
+                      label="Giờ"
+                      sortKey="hours"
+                      sort={sort}
+                      onSort={onSort}
+                    />
                     <th scope="col">
                       <span className="sr-only">Thao tác</span>
                     </th>
@@ -246,20 +366,20 @@ const AdminSkillsPage = () => {
               <button
                 type="button"
                 className="btn btn-secondary btn-sm"
-                onClick={() => setPage((p) => p - 1)}
-                disabled={page <= 1}
+                onClick={() => setPage(current - 1)}
+                disabled={current <= 1}
               >
                 <Icon name="arrowL" className="icon-sm" />
                 Trước
               </button>
               <span className="muted" aria-live="polite">
-                Trang {page}/{totalPages} · {data.total} kỹ năng
+                Trang {current}/{totalPages} · {data.total} kỹ năng
               </span>
               <button
                 type="button"
                 className="btn btn-secondary btn-sm"
-                onClick={() => setPage((p) => p + 1)}
-                disabled={page >= totalPages}
+                onClick={() => setPage(current + 1)}
+                disabled={current >= totalPages}
               >
                 Sau
                 <Icon name="arrowR" className="icon-sm" />

@@ -113,6 +113,9 @@ const PATHS = {
       <path d="M8 11V7a4 4 0 0 1 8 0v4" />
     </>
   ),
+  sortUp: <path d="M12 19V5M6 11l6-6 6 6" />,
+  sortDown: <path d="M12 5v14M6 13l6 6 6-6" />,
+  sortBoth: <path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4" />,
   sun: (
     <>
       <circle cx="12" cy="12" r="4" />

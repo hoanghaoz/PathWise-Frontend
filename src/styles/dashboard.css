@@ -445,7 +445,9 @@
   stroke-width: 2.25;
 }
 .xg-pos {
-  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition:
+    transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
+    opacity 0.3s ease;
 }
 .xg-node rect {
   fill: var(--surface);
@@ -2282,4 +2284,55 @@ a.rp-res-row:focus-visible {
   .ag-centre {
     order: -1;
   }
+}
+
+/* Sortable table headers. */
+.th-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-4);
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.th-sort .icon {
+  opacity: 0.4;
+}
+.th-sort.is-on .icon {
+  opacity: 1;
+}
+@media (hover: hover) {
+  .th-sort:hover .icon {
+    opacity: 1;
+  }
+}
+.th-sort:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* Map view: with a path in focus, the rest of the graph steps back. */
+.xg-pos.dim {
+  opacity: 0.28;
+}
+.xg-pos.dim .xg-node rect {
+  stroke: var(--border);
+}
+.xg-pos.on .xg-node rect {
+  stroke: var(--primary);
+  stroke-width: 2.25;
+}
+.xg-edge.dim {
+  opacity: 0.22;
+  stroke-width: 1.25;
+}
+.xg-edge.lit {
+  stroke-width: 3;
 }

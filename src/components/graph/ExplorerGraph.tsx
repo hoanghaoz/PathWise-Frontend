@@ -17,6 +17,11 @@ interface ExplorerGraphProps {
   zoom: number;
   /** No status marks and no target stars (a graph with no assessment). */
   plain?: boolean;
+  /**
+   * Skills of the path to show: its edges are drawn strong, everything else
+   * is toned down. Without it only the selected skill's own edges are lit.
+   */
+  focus?: ReadonlySet<string> | null;
   onSelect: (slug: string) => void;
   onToggle: (slug: string) => void;
   label: string;
@@ -73,6 +78,7 @@ const ExplorerGraph = ({
   selected,
   zoom,
   plain = false,
+  focus = null,
   onSelect,
   onToggle,
   label,
@@ -125,11 +131,17 @@ const ExplorerGraph = ({
       >
         <g>
           {layout.edges.map((edge) => {
-            const lit = selected === edge.from || selected === edge.to;
+            const onPath = focus
+              ? focus.has(edge.from) && focus.has(edge.to)
+              : selected === edge.from || selected === edge.to;
             return (
               <path
                 key={`${edge.from}>${edge.to}`}
-                className={cx("xg-edge", lit && "lit")}
+                className={cx(
+                  "xg-edge",
+                  onPath && "lit",
+                  focus && !onPath && "dim",
+                )}
                 style={{ "--i": layout.pos[edge.to].order } as CSSProperties}
                 d={edge.d}
                 pathLength={1}
@@ -158,7 +170,11 @@ const ExplorerGraph = ({
             return (
               <g
                 key={node.slug}
-                className="xg-pos"
+                className={cx(
+                  "xg-pos",
+                  focus && !focus.has(node.slug) && "dim",
+                  focus?.has(node.slug) && selected !== node.slug && "on",
+                )}
                 style={
                   {
                     transform: `translate(${node.x}px, ${node.y}px)`,
