@@ -26,6 +26,8 @@ Backend phải chạy ở cổng 3000. CORS của backend đã cho phép `http:/
 | `/admin/content`                                    | Bảng quản lý tài liệu: tìm, lọc, thêm, sửa, xóa, cảnh báo thiếu ô | `GET/POST/PATCH/DELETE /admin/resources`, `GET /admin/resources/coverage-gaps` |
 | `/admin/directions`, `/admin/graph`, `/admin/stats` | Trang chờ cho Admin                                               | —                                                                              |
 
+Bốn màn đầu (đăng nhập, đăng ký, quên và đặt lại mật khẩu) dùng chung `AuthLayout` kiểu chia đôi: bên trái là khung ảnh (`src/assets/auth-desk.webp`, cắt vào chiếc màn hình) kèm câu giới thiệu, bên phải là form; ảnh bàn làm việc đó cũng là nền của cả trang. Dưới 900px khung ảnh được ẩn và form nằm trên nền ảnh. CSS ở `src/styles/auth-split.css` (các class `.as-*`). Ô mật khẩu có nút hiện/ẩn (`FormField`). Dòng "Chưa có tài khoản? Đăng ký" thay cho hai tab cũ; chưa có "Ghi nhớ đăng nhập" và đăng nhập bằng Google vì backend chưa hỗ trợ.
+
 Khác bản thiết kế, có chủ đích:
 
 - Ô "Họ và tên" thay bằng **Tên đăng nhập**, vì DB có `username` mà không có cột tên.
