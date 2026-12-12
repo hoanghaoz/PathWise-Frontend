@@ -5,20 +5,38 @@
  * prefers-reduced-motion: no-preference.
  */
 .as-shell {
-  --as-photo: url("../assets/auth-desk.webp");
+  --as-pad: clamp(12px, 2.2vw, 32px);
+  /* The page and the photo panel paint the very same background, fixed to the
+     viewport, so the panel is a window onto one continuous picture: the desk
+     goes on behind the white frame with no seam and no second copy. */
+  --as-bg-image:
+    linear-gradient(
+      to top,
+      rgba(14, 26, 20, 0.78) 0%,
+      rgba(14, 26, 20, 0.3) 38%,
+      rgba(14, 26, 20, 0.08) 65%,
+      rgba(14, 26, 20, 0.22) 100%
+    ),
+    url("../assets/auth-desk.webp");
   min-height: 100svh;
   display: grid;
   place-items: center;
-  padding: clamp(12px, 3vw, 40px);
-  background:
-    linear-gradient(rgba(18, 32, 26, 0.3), rgba(18, 32, 26, 0.3)),
-    var(--as-photo) center / cover no-repeat;
+  padding: var(--as-pad);
+  background-image: var(--as-bg-image);
+  background-size:
+    100% 100%,
+    cover;
+  background-position:
+    0 0,
+    22% 50%;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
 }
 .as-frame {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   width: min(1240px, 100%);
-  min-height: min(820px, calc(100svh - 80px));
+  min-height: min(1000px, calc(100svh - 2 * var(--as-pad)));
   padding: 8px;
   border-radius: 36px;
   background: var(--surface);
@@ -36,15 +54,15 @@
   border-radius: 28px;
   overflow: hidden;
   color: #fff;
-  background:
-    linear-gradient(
-      to top,
-      rgba(14, 26, 20, 0.86) 0%,
-      rgba(14, 26, 20, 0.42) 40%,
-      rgba(14, 26, 20, 0.1) 68%,
-      rgba(14, 26, 20, 0.3) 100%
-    ),
-    var(--as-photo) 17% 50% / cover no-repeat;
+  background-image: var(--as-bg-image);
+  background-size:
+    100% 100%,
+    cover;
+  background-position:
+    0 0,
+    22% 50%;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
 }
 .as-eyebrow {
   display: flex;
@@ -95,6 +113,20 @@
 }
 .as-top > :first-child {
   justify-self: start;
+}
+.as-logo {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  text-decoration: none;
+}
+.as-logo img {
+  width: clamp(150px, 13vw, 200px);
+  height: auto;
 }
 .as-home {
   justify-self: end;
@@ -229,6 +261,12 @@
   }
   .as-top > span {
     display: none;
+  }
+  .as-logo {
+    justify-items: start;
+  }
+  .as-logo img {
+    width: 120px;
   }
   .as-form {
     gap: 24px;

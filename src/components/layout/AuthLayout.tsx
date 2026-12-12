@@ -3,7 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 
 import { ROUTES } from "../../shared/routes";
 import "../../styles/auth-split.css";
-import Brand from "../Brand";
+import mascot from "../../assets/pathwise-mascot.png";
 import SkipLink from "./SkipLink";
 
 interface AuthLayoutProps {
@@ -51,7 +51,14 @@ const AuthLayout = ({
           <main id="main" className="as-panel" tabIndex={-1}>
             <header className="as-top">
               <span aria-hidden="true" />
-              <Brand to={ROUTES.landing} />
+              <Link
+                className="as-logo"
+                to={ROUTES.landing}
+                aria-label="PathWise — trang chủ"
+              >
+                <img src={mascot} width={960} height={579} alt="" />
+                <span aria-hidden="true">PathWise</span>
+              </Link>
               <Link className="as-home" to={ROUTES.landing}>
                 Về trang chủ
               </Link>
