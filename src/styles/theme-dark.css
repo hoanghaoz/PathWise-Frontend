@@ -157,3 +157,55 @@ html[data-theme="dark"] .rd-hint {
   color: var(--ink);
   border: 1px solid var(--border-strong);
 }
+
+/* ---------- Landing page (.pwl keeps its own tokens) ---------- */
+html[data-theme="dark"] .pwl {
+  --pwl-bg: #0f1713;
+  --pwl-paper: #16211b;
+  --pwl-surface: #1d2a23;
+  --pwl-ink: #e8ece3;
+  --pwl-muted: #b0bab1;
+  --pwl-sage: #2c4236;
+  --pwl-brown: #c8a583;
+}
+html[data-theme="dark"] .pwl .pwl-btn--primary {
+  background: #d9e7d2;
+  color: #11201a;
+}
+html[data-theme="dark"] .pwl .pwl-btn--primary:hover {
+  background: #eef6e8;
+  color: #11201a;
+}
+html[data-theme="dark"] .pwl-hero__frame {
+  background:
+    radial-gradient(60% 90% at 10% 30%, #1f3a2c 0, transparent 70%),
+    radial-gradient(50% 80% at 90% 15%, #3a2e22 0, transparent 70%),
+    radial-gradient(70% 60% at 55% 105%, #1b2c24 0, transparent 70%), #142019;
+}
+html[data-theme="dark"] .pwl-win {
+  box-shadow:
+    0 0 0 1px var(--pwl-line),
+    0 30px 70px -34px rgb(0 0 0 / 0.8);
+}
+html[data-theme="dark"] .pwl-row:nth-child(3n + 2) .pwl-avatar {
+  background: #3a2e22;
+}
+html[data-theme="dark"] .pwl-row:nth-child(3n) .pwl-avatar {
+  background: #22352b;
+}
+
+/* ---------- Sign-in pages: the desk photo at night ---------- */
+html[data-theme="dark"] .as-shell {
+  --as-bg-image:
+    linear-gradient(
+      to top,
+      rgba(5, 10, 8, 0.9) 0%,
+      rgba(5, 10, 8, 0.62) 40%,
+      rgba(5, 10, 8, 0.5) 70%,
+      rgba(5, 10, 8, 0.6) 100%
+    ),
+    url("../assets/auth-desk.webp");
+}
+html[data-theme="dark"] .as-frame {
+  box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.9);
+}

@@ -3,6 +3,9 @@ import type { MouseEvent } from "react";
 import { Link } from "react-router-dom";
 
 import logo from "../../assets/pathwise-logo.png";
+import ThemeScope from "../../components/layout/ThemeScope";
+import ThemeToggle from "../../components/layout/ThemeToggle";
+import { useTheme } from "../../hooks/useTheme";
 import SkipLink from "../../components/layout/SkipLink";
 import { useAuth } from "../../contexts/useAuth";
 import { usePageTitle } from "../../hooks/usePageTitle";
@@ -89,6 +92,7 @@ const LandingPage = () => {
   const enter = user ? homePathFor(user.role) : ROUTES.register;
   const cta = user ? "Mở lộ trình của tôi" : "Bắt đầu miễn phí";
   const [menuOpen, setMenuOpen] = useState(false);
+  const [theme, toggleTheme] = useTheme();
   const { heroRef, closeRef, visible: barVisible } = useActionBarVisible();
 
   const go = (id: string) => (e: MouseEvent) => {
@@ -100,6 +104,7 @@ const LandingPage = () => {
   return (
     <div className="pwl">
       <SkipLink />
+      <ThemeScope />
       <header className="pwl-nav">
         <div className="pwl-wrap pwl-nav__bar">
           <Link
@@ -140,6 +145,7 @@ const LandingPage = () => {
             ))}
           </nav>
           <div className="pwl-nav__actions">
+            <ThemeToggle />
             {!user && (
               <Link className="pwl-nav__login" to={ROUTES.login}>
                 Đăng nhập
@@ -181,6 +187,13 @@ const LandingPage = () => {
                 Đăng nhập
               </Link>
             )}
+            <button
+              type="button"
+              className="pwl-sheet-theme"
+              onClick={toggleTheme}
+            >
+              {theme === "dark" ? "Chế độ sáng" : "Chế độ tối"}
+            </button>
             <Link
               className="pwl-btn pwl-btn--primary"
               to={enter}

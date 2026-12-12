@@ -123,6 +123,16 @@
   width: clamp(150px, 13vw, 200px);
   height: auto;
 }
+.as-right {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.as-right .theme-toggle {
+  width: 40px;
+  height: 40px;
+}
 .as-home {
   justify-self: end;
   font-size: 14px;

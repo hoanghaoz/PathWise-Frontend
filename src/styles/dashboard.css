@@ -1599,3 +1599,30 @@ a.rp-res-row:focus-visible {
       stroke 0.4s ease !important;
   }
 }
+
+/* Sun/moon button for the landing and sign-in pages. */
+.theme-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border: 1px solid var(--border-strong, currentColor);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink, inherit);
+  cursor: pointer;
+}
+.theme-toggle .icon {
+  width: 20px;
+  height: 20px;
+}
+@media (hover: hover) {
+  .theme-toggle:hover {
+    background: var(--surface-alt);
+  }
+}
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}

@@ -282,6 +282,28 @@
   padding-inline: 20px;
   font-size: 15px;
 }
+.pwl .theme-toggle {
+  --border-strong: var(--pwl-line-strong);
+  --ink: var(--pwl-ink);
+  --surface-alt: var(--pwl-surface);
+}
+.pwl-nav__actions {
+  gap: 12px;
+}
+.pwl .pwl-sheet-theme {
+  display: flex;
+  align-items: center;
+  min-height: 56px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--pwl-line);
+  background: none;
+  font: inherit;
+  font-size: 18px;
+  color: var(--pwl-ink);
+  text-align: left;
+  cursor: pointer;
+}
 .pwl-nav__toggle {
   display: none;
   place-items: center;

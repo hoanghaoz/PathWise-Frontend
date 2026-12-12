@@ -6,6 +6,8 @@ import { ROUTES } from "../../shared/routes";
 import "../../styles/auth-split.css";
 import mascot from "../../assets/pathwise-mascot.png";
 import SkipLink from "./SkipLink";
+import ThemeScope from "./ThemeScope";
+import ThemeToggle from "./ThemeToggle";
 
 interface AuthLayoutProps {
   title: string;
@@ -81,6 +83,7 @@ const AuthLayout = ({
   return (
     <>
       <SkipLink />
+      <ThemeScope />
       <div className="as-shell" ref={shellRef}>
         <div className="as-frame" ref={frameRef}>
           <aside className="as-visual" aria-hidden="true">
@@ -108,9 +111,12 @@ const AuthLayout = ({
                 <img src={mascot} width={960} height={579} alt="" />
                 <span aria-hidden="true">PathWise</span>
               </Link>
-              <Link className="as-home" to={ROUTES.landing}>
-                Về trang chủ
-              </Link>
+              <div className="as-right">
+                <ThemeToggle />
+                <Link className="as-home" to={ROUTES.landing}>
+                  Về trang chủ
+                </Link>
+              </div>
             </header>
             <div className="as-form">
               <div className="as-head">
