@@ -56,6 +56,13 @@ const PATHS = {
   ),
   arrowR: <path d="M5 12h14M13 6l6 6-6 6" />,
   arrowL: <path d="M19 12H5M11 18l-6-6 6-6" />,
+  chevronDown: <path d="m6 9 6 6 6-6" />,
+  external: (
+    <>
+      <path d="M14 4h6v6M20 4l-9 9" />
+      <path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
+    </>
+  ),
   layers: (
     <>
       <path d="m12 2 10 5-10 5L2 7z" />
@@ -72,6 +79,24 @@ const PATHS = {
     <>
       <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
       <path d="m9 12 2 2 4-4" />
+    </>
+  ),
+  flag: (
+    <>
+      <path d="M5 22V4" />
+      <path d="M5 4h13l-2.5 4 2.5 4H5" />
+    </>
+  ),
+  sparkle: (
+    <>
+      <path d="m11 3 1.8 5.2L18 10l-5.2 1.8L11 17l-1.8-5.2L4 10l5.2-1.8z" />
+      <path d="M19 15v6M16 18h6" />
+    </>
+  ),
+  lock: (
+    <>
+      <rect x="4" y="11" width="16" height="10" rx="2" />
+      <path d="M8 11V7a4 4 0 0 1 8 0v4" />
     </>
   ),
 } satisfies Record<string, ReactNode>;

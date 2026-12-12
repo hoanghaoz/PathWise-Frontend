@@ -10,6 +10,8 @@ export const ROUTES = {
   onboarding: "/onboarding",
   assessment: "/assessment",
   roadmap: "/roadmap",
+  roadmapHistory: "/roadmap/history",
+  roadmapHistoryDetail: "/roadmap/history/:publicId",
   progress: "/progress",
   result: "/result",
   profile: "/profile",
@@ -24,3 +26,7 @@ export const ROUTES = {
 /** Where a user lands after logging in (same as the design). */
 export const homePathFor = (role: UserRole): string =>
   role === "ADMIN" ? ROUTES.adminGraph : ROUTES.roadmap;
+
+/** Read-only view of one past roadmap. */
+export const roadmapHistoryPath = (publicId: string): string =>
+  `${ROUTES.roadmapHistory}/${encodeURIComponent(publicId)}`;

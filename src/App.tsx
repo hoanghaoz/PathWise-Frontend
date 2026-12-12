@@ -1,4 +1,4 @@
-import { BrowserRouter, Link, Navigate, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 
 import AppShell from "./components/layout/AppShell";
 import GuestOnly from "./components/routing/GuestOnly";
@@ -23,6 +23,9 @@ import ResetPasswordPage from "./pages/auth/ResetPasswordPage";
 import LandingPage from "./pages/landing/LandingPage";
 import OnboardingPage from "./pages/onboarding/OnboardingPage";
 import ProfilePage from "./pages/profile/ProfilePage";
+import RoadmapHistoryDetailPage from "./pages/roadmap/RoadmapHistoryDetailPage";
+import RoadmapHistoryPage from "./pages/roadmap/RoadmapHistoryPage";
+import RoadmapPage from "./pages/roadmap/RoadmapPage";
 import { ROUTES } from "./shared/routes";
 
 const App = () => (
@@ -57,24 +60,14 @@ const App = () => (
                 {/* Focused layout: no top nav while answering */}
                 <Route path={ROUTES.assessment} element={<AssessmentPage />} />
                 <Route element={<AppShell />}>
+                  <Route path={ROUTES.roadmap} element={<RoadmapPage />} />
                   <Route
-                    path={ROUTES.roadmap}
-                    element={
-                      <ComingSoonPage
-                        eyebrow="Lộ trình"
-                        title="Lộ trình học"
-                        icon="route"
-                        text="Lộ trình theo tuần sẽ hiện ở đây sau khi bạn khai báo hồ sơ học tập và làm quiz đầu vào."
-                        actions={
-                          <Link
-                            to={ROUTES.assessment}
-                            className="btn btn-primary"
-                          >
-                            Làm quiz đầu vào
-                          </Link>
-                        }
-                      />
-                    }
+                    path={ROUTES.roadmapHistory}
+                    element={<RoadmapHistoryPage />}
+                  />
+                  <Route
+                    path={ROUTES.roadmapHistoryDetail}
+                    element={<RoadmapHistoryDetailPage />}
                   />
                   <Route
                     path={ROUTES.progress}
