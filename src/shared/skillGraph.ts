@@ -12,11 +12,16 @@ export interface GraphSkill {
   /** Short label drawn inside the node. */
   short: string;
   prereqs: string[];
+  /** 1 (easy) to 5 (hard); known only when the graph comes from the API. */
+  difficulty?: number;
+  estimatedHours?: number;
 }
 
 export interface NodeResult {
   status: SkillStatus;
   source: ResultSource;
+  /** Share of right answers (0-100); null or missing when not asked. */
+  score?: number | null;
 }
 
 export const STATUS_LABEL: Record<SkillStatus, string> = {
@@ -154,6 +159,8 @@ export const toGraphSkills = (graph: DirectionSkillGraph): GraphSkill[] => {
     slug: skill.slug,
     name: skill.name,
     short: skill.name,
+    difficulty: skill.difficulty,
+    estimatedHours: skill.estimatedHours,
     prereqs: graph.edges
       .filter((e) => e.skillPublicId === skill.publicId)
       .map((e) => slugOf.get(e.prerequisitePublicId))
