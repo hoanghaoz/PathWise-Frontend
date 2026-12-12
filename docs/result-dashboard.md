@@ -60,6 +60,18 @@ Hai màn tách nhau: **Lộ trình chỉ nói về lộ trình, Tiến độ nó
 
 Nguyên tắc cho mọi màn trong ứng dụng: mỗi màn một việc chính, bỏ câu giải thích mà tiêu đề hoặc số đã nói rồi, bỏ nhãn nhỏ phía trên tiêu đề (`PageHead` không còn hiện `eyebrow`), không có chữ dưới 15px (chip 14px, trong `dashboard.css`).
 
+## Skill graph của admin (`/admin/graph`)
+
+Không còn đồ thị chằng chịt và form hai ô chọn. Trang làm việc theo **tiêu điểm**: chọn một kỹ năng rồi sửa những gì nó cần và những gì nó mở ra.
+
+- **Hướng học** là một hàng nút (thay cho ô chọn). Bên trái là danh sách kỹ năng của hướng chia theo tầng (Nền tảng, Cấp 2, Cấp 3…), có ô tìm không phân biệt dấu; mỗi dòng ghi số kỹ năng cần học trước và số kỹ năng mở ra, kỹ năng chưa có quan hệ nào được đánh dấu "trống".
+- **Sửa quan hệ**: kỹ năng được chọn nằm giữa; bên trái là các kỹ năng cần học trước, bên phải là các kỹ năng nó mở ra, nối bằng đường cong có mũi tên. Dấu × bên mỗi kỹ năng bỏ quan hệ ngay; ô "+ Thêm" ở mỗi bên thêm ngay khi chọn. Bấm vào tên một kỹ năng bên cạnh để chuyển tiêu điểm sang nó.
+- **Chặn vòng lặp ngay trong danh sách chọn** (`graph/graphEdit.ts`): không đưa ra chính kỹ năng, kỹ năng đã có quan hệ, hay kỹ năng mà thêm vào sẽ tạo vòng. BE vẫn kiểm tra và lỗi 409/400/404 vẫn có thông báo như cũ.
+- Chưa chọn gì: ba số (kỹ năng, quan hệ, chưa có quan hệ) và danh sách "Nên xem trước" là các kỹ năng chưa có quan hệ nào.
+- **Toàn cảnh**: toàn bộ graph của hướng, vẽ bằng cùng đồ thị mở dần của trang Sơ đồ học tập (không có dấu trạng thái), có thu phóng; chọn một kỹ năng rồi bấm "Sửa quan hệ" để sang chế độ sửa.
+- Dưới 760px ba cột xếp dọc, ẩn đường nối.
+- Đã thử trên DB thật: thêm một quan hệ rồi xóa lại (8 → 9 → 8 kỹ năng quanh NestJS), danh sách chọn không đưa ra kỹ năng đi sau (Authentication) cho mục "cần học trước".
+
 ## Chế độ sáng / tối
 
 - **Mặt trời trong tranh núi ở chân sidebar là nút bật/tắt**: ban ngày là mặt trời vàng có quầng sáng và các tia nắng toả ra (chậm xoay, nhấp nháy nhẹ); bấm vào thì mặt trời lặn, hiện trăng lưỡi liềm và sao, cả app chuyển sang giao diện tối. Bấm lại để về sáng. Trên điện thoại (không có tranh) có nút mặt trời/mặt trăng cạnh avatar ở thanh trên. Mặt trời/trăng là nút có `aria-pressed` và nhãn "Chuyển sang chế độ tối/sáng", dùng được bằng Enter/Space.

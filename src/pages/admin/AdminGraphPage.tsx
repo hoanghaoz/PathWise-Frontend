@@ -1,7 +1,7 @@
-import { useMemo, useState } from "react";
-import type { FormEvent } from "react";
+import { useMemo, useRef, useState } from "react";
 
-import SkillGraph from "../../components/graph/SkillGraph";
+import ExplorerGraph from "../../components/graph/ExplorerGraph";
+import Icon from "../../components/Icon";
 import PageHead from "../../components/PageHead";
 import { SkeletonRows } from "../../components/Skeleton";
 import { useToast } from "../../contexts/useToast";
@@ -9,10 +9,15 @@ import { useLoad } from "../../hooks/useLoad";
 import { usePageTitle } from "../../hooks/usePageTitle";
 import { skillGraphService } from "../../services/skillGraphService";
 import { toUserMessage } from "../../shared/apiErrorMessages";
+import { cx } from "../../shared/cx";
+import { buildIndex, layoutExplore } from "../../shared/graphExplore";
 import { handleApiError } from "../../shared/handleApiError";
 import { toGraphSkills } from "../../shared/skillGraph";
 import type { NormalizedApiError } from "../../types/commonTypes";
 import type { DirectionSkillGraph } from "../../types/skillGraphTypes";
+import FocusStage from "./graph/FocusStage";
+import { buildEditIndex } from "./graph/graphEdit";
+import SkillList from "./graph/SkillList";
 
 const CYCLE_PREFIX = "Prerequisites would form a cycle";
 
@@ -33,50 +38,184 @@ const edgeErrorMessage = (error: NormalizedApiError): string => {
   return toUserMessage(error);
 };
 
-interface EditorProps {
+type View = "edit" | "map";
+
+/** The whole direction drawn step by step; picking a skill opens it for editing. */
+const MapView = ({
+  graph,
+  selectedSlug,
+  onSelect,
+  onEdit,
+}: {
+  graph: DirectionSkillGraph;
+  selectedSlug: string | null;
+  onSelect: (slug: string) => void;
+  onEdit: () => void;
+}) => {
+  const skills = useMemo(() => toGraphSkills(graph), [graph]);
+  const index = useMemo(() => buildIndex(skills, {}), [skills]);
+  const [expanded, setExpanded] = useState<Set<string>>(
+    () => new Set(index.children.keys()),
+  );
+  const [zoom, setZoom] = useState(0.8);
+  const canvas = useRef<HTMLDivElement>(null);
+  const layout = useMemo(
+    () => layoutExplore(index, expanded, {}),
+    [index, expanded],
+  );
+  const toggle = (slug: string) =>
+    setExpanded((prev) => {
+      const next = new Set(prev);
+      if (!next.delete(slug)) next.add(slug);
+      return next;
+    });
+  const clamp = (z: number) =>
+    Math.min(1.4, Math.max(0.3, Math.round(z * 10) / 10));
+  const fit = () => {
+    const room = (canvas.current?.clientWidth ?? 0) - 8;
+    if (room > 0) setZoom(clamp(room / layout.width));
+  };
+  const chosen = selectedSlug ? index.bySlug.get(selectedSlug) : undefined;
+
+  return (
+    <div className="ag-map">
+      <div className="ag-map-bar">
+        <span className="ag-map-hint">
+          {chosen ? chosen.name : "Bấm vào một kỹ năng để chọn nó"}
+        </span>
+        {chosen && (
+          <button
+            type="button"
+            className="btn btn-primary btn-sm"
+            onClick={onEdit}
+          >
+            Sửa quan hệ <Icon name="arrowR" />
+          </button>
+        )}
+        <div className="rd-zoom" role="group" aria-label="Thu phóng">
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label="Thu nhỏ"
+            onClick={() => setZoom((z) => clamp(z - 0.1))}
+          >
+            <Icon name="minus" />
+          </button>
+          <output aria-live="polite">{Math.round(zoom * 100)}%</output>
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label="Phóng to"
+            onClick={() => setZoom((z) => clamp(z + 0.1))}
+          >
+            <Icon name="plus" />
+          </button>
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label="Vừa khung nhìn"
+            onClick={fit}
+          >
+            <Icon name="fit" />
+          </button>
+        </div>
+      </div>
+      <div className="rd-canvas ag-map-canvas" ref={canvas}>
+        <ExplorerGraph
+          index={index}
+          layout={layout}
+          results={{}}
+          targets={new Set()}
+          selected={selectedSlug}
+          zoom={zoom}
+          plain
+          onSelect={onSelect}
+          onToggle={toggle}
+          label="Toàn bộ skill graph của hướng. Bấm một kỹ năng để chọn nó."
+        />
+      </div>
+    </div>
+  );
+};
+
+const Overview = ({
+  graph,
+  orphans,
+  onPick,
+}: {
+  graph: DirectionSkillGraph;
+  orphans: { publicId: string; name: string }[];
+  onPick: (id: string) => void;
+}) => (
+  <div className="ag-overview">
+    <h2 className="ag-over-title">Chọn một kỹ năng ở bên trái</h2>
+    <dl className="pg-stats">
+      <div>
+        <dt>Kỹ năng</dt>
+        <dd className="num">{graph.skills.length}</dd>
+      </div>
+      <div>
+        <dt>Quan hệ tiên quyết</dt>
+        <dd className="num">{graph.edges.length}</dd>
+      </div>
+      <div>
+        <dt>Chưa có quan hệ</dt>
+        <dd className="num">{orphans.length}</dd>
+      </div>
+    </dl>
+    {orphans.length > 0 && (
+      <section aria-labelledby="ag-orphans-h">
+        <h3 id="ag-orphans-h" className="h3">
+          Nên xem trước
+        </h3>
+        <ul className="pg-todos list-reset">
+          {orphans.map((s) => (
+            <li key={s.publicId}>
+              <button
+                type="button"
+                className="ag-orphan-row"
+                onClick={() => onPick(s.publicId)}
+              >
+                {s.name}
+                <Icon name="arrowR" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+  </div>
+);
+
+const GraphEditor = ({
+  graph,
+  onChanged,
+}: {
   graph: DirectionSkillGraph;
   /** Reload the graph after a change. */
   onChanged: () => void;
-}
-
-const GraphEditor = ({ graph, onChanged }: EditorProps) => {
+}) => {
   const { showToast } = useToast();
-  const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
-  const [skillId, setSkillId] = useState("");
-  const [prereqId, setPrereqId] = useState("");
+  const index = useMemo(() => buildEditIndex(graph), [graph]);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
+  const [view, setView] = useState<View>("edit");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
-  const graphSkills = useMemo(() => toGraphSkills(graph), [graph]);
-  const subLabels = useMemo(
+  const selected = selectedId ? (index.byId.get(selectedId) ?? null) : null;
+  const orphans = useMemo(
     () =>
-      Object.fromEntries(
-        graph.skills.map((s) => [
-          s.slug,
-          `${s.isShared ? "Chung · " : ""}Độ khó ${s.difficulty}/5`,
-        ]),
+      graph.skills.filter(
+        (s) => !index.needs.has(s.publicId) && !index.neededBy.has(s.publicId),
       ),
-    [graph.skills],
+    [graph.skills, index],
   );
-  const selected = graph.skills.find((s) => s.slug === selectedSlug) ?? null;
-  const nameOf = (id: string) =>
-    graph.skills.find((s) => s.publicId === id)?.name ?? id;
 
-  // Edges shown in the side panel: the selected skill's, or all of them.
-  const visibleEdges = selected
-    ? graph.edges.filter(
-        (e) =>
-          e.skillPublicId === selected.publicId ||
-          e.prerequisitePublicId === selected.publicId,
-      )
-    : graph.edges;
-
-  const select = (slug: string) => {
-    const next = slug === selectedSlug ? null : slug;
-    setSelectedSlug(next);
-    const skill = graph.skills.find((s) => s.slug === next);
-    setSkillId(skill?.publicId ?? "");
+  const pick = (id: string) => {
+    setSelectedId(id);
     setError("");
+    setView("edit");
   };
 
   const run = async (action: () => Promise<unknown>, done: string) => {
@@ -90,143 +229,85 @@ const GraphEditor = ({ graph, onChanged }: EditorProps) => {
       return;
     }
     setBusy(false);
-    setPrereqId("");
     showToast(done);
     onChanged();
   };
 
-  const onAdd = (e: FormEvent) => {
-    e.preventDefault();
-    if (!skillId || !prereqId) {
-      setError("Chọn cả kỹ năng và kỹ năng tiên quyết.");
-      return;
-    }
-    if (skillId === prereqId) {
-      setError("Một kỹ năng không thể là tiên quyết của chính nó.");
-      return;
-    }
-    void run(
-      () =>
-        skillGraphService.addPrerequisite({
-          skillPublicId: skillId,
-          prerequisitePublicId: prereqId,
-        }),
-      "Đã thêm quan hệ tiên quyết.",
-    );
-  };
-
-  const options = graph.skills.map((s) => (
-    <option key={s.publicId} value={s.publicId}>
-      {s.name}
-      {s.isShared ? " (chung)" : ""}
-    </option>
-  ));
-
   return (
-    <div className="split has-panel">
-      <div className="graph-wrap adm-canvas">
-        {graph.skills.length === 0 ? (
-          <p className="muted card-pad">Hướng này chưa có kỹ năng nào.</p>
-        ) : (
-          <SkillGraph
-            id="adm"
-            skills={graphSkills}
-            subLabels={subLabels}
-            naturalSize
-            selected={selectedSlug}
-            onSelect={select}
-            label={`Skill graph của hướng ${graph.direction.name}. Chọn một kỹ năng để xem quan hệ của nó.`}
+    <div className="ag-body">
+      <SkillList
+        graph={graph}
+        index={index}
+        selectedId={selectedId}
+        query={query}
+        onQuery={setQuery}
+        onPick={pick}
+      />
+
+      <div className="ag-main">
+        <div className="rd-seg ag-seg" role="group" aria-label="Cách xem">
+          <button
+            type="button"
+            aria-pressed={view === "edit"}
+            onClick={() => setView("edit")}
+          >
+            <Icon name="route" /> Sửa quan hệ
+          </button>
+          <button
+            type="button"
+            aria-pressed={view === "map"}
+            onClick={() => setView("map")}
+          >
+            <Icon name="graph" /> Toàn cảnh
+          </button>
+        </div>
+
+        {error && (
+          <div className="alert alert-danger" role="alert">
+            <div>{error}</div>
+          </div>
+        )}
+
+        {view === "map" ? (
+          <MapView
+            graph={graph}
+            selectedSlug={selected?.slug ?? null}
+            onSelect={(slug) => {
+              const skill = graph.skills.find((s) => s.slug === slug);
+              if (skill) setSelectedId(skill.publicId);
+            }}
+            onEdit={() => setView("edit")}
           />
+        ) : selected ? (
+          <FocusStage
+            key={selected.publicId}
+            index={index}
+            skill={selected}
+            busy={busy}
+            onOpen={pick}
+            onAdd={(skillId, prerequisiteId) =>
+              void run(
+                () =>
+                  skillGraphService.addPrerequisite({
+                    skillPublicId: skillId,
+                    prerequisitePublicId: prerequisiteId,
+                  }),
+                "Đã thêm quan hệ.",
+              )
+            }
+            onRemove={(edgeId) =>
+              void run(
+                () => skillGraphService.removePrerequisite(edgeId),
+                "Đã bỏ quan hệ.",
+              )
+            }
+          />
+        ) : graph.skills.length === 0 ? (
+          <p className="muted">Hướng này chưa có kỹ năng nào.</p>
+        ) : (
+          <Overview graph={graph} orphans={orphans} onPick={pick} />
         )}
       </div>
-
-      <aside className="panel card-raised" aria-label="Quan hệ tiên quyết">
-        <div className="od-stack">
-          <h2 className="h3">
-            {selected ? selected.name : "Quan hệ tiên quyết"}
-          </h2>
-          <p className="muted small">
-            {selected
-              ? `${selected.isShared ? "Kiến thức chung · " : ""}Độ khó ${selected.difficulty}/5 · khoảng ${selected.estimatedHours} giờ. Chọn lại kỹ năng này để bỏ chọn.`
-              : "Chọn một kỹ năng trên graph để xem và sửa quan hệ của nó."}
-          </p>
-        </div>
-
-        <form className="form-stack" noValidate onSubmit={onAdd}>
-          {error && (
-            <div className="alert alert-danger" role="alert">
-              <div>{error}</div>
-            </div>
-          )}
-          <div className="field">
-            <label htmlFor="edge-skill">Kỹ năng</label>
-            <select
-              id="edge-skill"
-              className="select"
-              value={skillId}
-              onChange={(e) => setSkillId(e.target.value)}
-            >
-              <option value="">Chọn kỹ năng…</option>
-              {options}
-            </select>
-          </div>
-          <div className="field">
-            <label htmlFor="edge-prereq">Cần học trước</label>
-            <select
-              id="edge-prereq"
-              className="select"
-              value={prereqId}
-              onChange={(e) => setPrereqId(e.target.value)}
-            >
-              <option value="">Chọn kỹ năng tiên quyết…</option>
-              {options}
-            </select>
-          </div>
-          <button type="submit" className="btn btn-primary" disabled={busy}>
-            Thêm quan hệ
-          </button>
-        </form>
-
-        <div>
-          <h3 className="small strong">
-            {selected ? "Quan hệ của kỹ năng này" : "Tất cả quan hệ"} (
-            {visibleEdges.length})
-          </h3>
-          {visibleEdges.length === 0 ? (
-            <p className="muted small">Chưa có quan hệ nào.</p>
-          ) : (
-            <ul className="list-reset">
-              {visibleEdges.map((edge) => (
-                <li key={edge.publicId} className="edge-row">
-                  <span className="od-fill">
-                    <strong>{nameOf(edge.skillPublicId)}</strong>{" "}
-                    <span className="arrow" aria-hidden="true">
-                      ←
-                    </span>
-                    <span className="sr-only">cần học trước</span>{" "}
-                    {nameOf(edge.prerequisitePublicId)}
-                  </span>
-                  <button
-                    type="button"
-                    className="btn btn-ghost btn-sm"
-                    disabled={busy}
-                    aria-label={`Xóa: ${nameOf(edge.skillPublicId)} cần học ${nameOf(edge.prerequisitePublicId)} trước`}
-                    onClick={() =>
-                      void run(
-                        () =>
-                          skillGraphService.removePrerequisite(edge.publicId),
-                        "Đã xóa quan hệ tiên quyết.",
-                      )
-                    }
-                  >
-                    Xóa
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      </aside>
     </div>
   );
 };
@@ -244,23 +325,21 @@ const AdminGraphPage = () => {
   const failed = directions.status === "error" ? directions : graph;
 
   return (
-    <div className="page page-wide">
-      <PageHead eyebrow="Quản trị" title="Skill graph" />
+    <div className="page page-wide ag-page">
+      <PageHead title="Skill graph" />
       {directions.status === "ready" && directions.data && (
-        <div className="field" style={{ maxWidth: 360 }}>
-          <label htmlFor="adm-direction">Hướng học</label>
-          <select
-            id="adm-direction"
-            className="select"
-            value={selectedId ?? ""}
-            onChange={(e) => setChosen(e.target.value)}
-          >
-            {directions.data.map((d) => (
-              <option key={d.publicId} value={d.publicId}>
-                {d.name}
-              </option>
-            ))}
-          </select>
+        <div className="ag-tabs" role="group" aria-label="Hướng học">
+          {directions.data.map((d) => (
+            <button
+              key={d.publicId}
+              type="button"
+              className={cx("ag-tab")}
+              aria-pressed={d.publicId === selectedId}
+              onClick={() => setChosen(d.publicId)}
+            >
+              {d.name}
+            </button>
+          ))}
         </div>
       )}
       {(directions.status === "loading" ||

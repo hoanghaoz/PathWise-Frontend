@@ -15,6 +15,8 @@ interface ExplorerGraphProps {
   selected: string | null;
   /** Scale of the drawing, 1 = layout size. */
   zoom: number;
+  /** No status marks and no target stars (a graph with no assessment). */
+  plain?: boolean;
   onSelect: (slug: string) => void;
   onToggle: (slug: string) => void;
   label: string;
@@ -70,6 +72,7 @@ const ExplorerGraph = ({
   targets,
   selected,
   zoom,
+  plain = false,
   onSelect,
   onToggle,
   label,
@@ -192,9 +195,11 @@ const ExplorerGraph = ({
                         </tspan>
                       ))}
                     </text>
-                    <g transform={`translate(${NODE_W - 40} ${NODE_H / 2})`}>
-                      <StatusMark status={result?.status} />
-                    </g>
+                    {!plain && (
+                      <g transform={`translate(${NODE_W - 40} ${NODE_H / 2})`}>
+                        <StatusMark status={result?.status} />
+                      </g>
+                    )}
                     {isTarget && (
                       <g
                         className="xg-star"
