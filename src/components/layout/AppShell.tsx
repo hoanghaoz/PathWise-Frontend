@@ -25,6 +25,7 @@ const USER_NAV: NavItem[] = [
 
 const ADMIN_NAV: NavItem[] = [
   { to: ROUTES.adminDirections, label: "Hướng học", icon: "compass" },
+  { to: ROUTES.adminSkills, label: "Kỹ năng", icon: "list" },
   { to: ROUTES.adminGraph, label: "Skill graph", icon: "graph" },
   { to: ROUTES.adminContent, label: "Tài liệu & câu hỏi", icon: "layers" },
   { to: ROUTES.adminStats, label: "Thống kê", icon: "chart" },

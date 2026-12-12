@@ -30,8 +30,8 @@ const MESSAGES: Record<string, string> = {
 
 /** Vietnamese sentence to show for a failed request. */
 export const toUserMessage = (error: NormalizedApiError): string => {
-  const known = MESSAGES[error.message];
-  if (known) return known;
+  // Own keys only: a message such as "constructor" must not hit Object.prototype.
+  if (Object.hasOwn(MESSAGES, error.message)) return MESSAGES[error.message];
   if (error.statusCode === 0) {
     return "Không kết nối được máy chủ. Kiểm tra mạng hoặc thử lại sau.";
   }
