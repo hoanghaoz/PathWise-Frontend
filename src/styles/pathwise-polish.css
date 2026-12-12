@@ -1195,3 +1195,44 @@
 .rm-reduce {
   max-width: 28rem;
 }
+
+/* Companion: the bear beside a speech bubble. */
+.jr-companion {
+  display: flex;
+  align-items: center;
+  gap: var(--s-16);
+  min-width: 0;
+}
+.jr-mascot {
+  flex: none;
+  width: 72px;
+  height: auto;
+}
+.jr-bubble {
+  position: relative;
+  min-width: 0;
+  padding: var(--s-12) var(--s-16);
+  border: 1px solid var(--border);
+  border-radius: var(--r-panel);
+  background: var(--surface-alt);
+  color: var(--ink);
+  font-size: var(--fs-14);
+  overflow-wrap: anywhere;
+}
+.jr-bubble::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: -6px;
+  width: 10px;
+  height: 10px;
+  border-left: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-alt);
+  transform: translateY(-50%) rotate(45deg);
+}
+@media (min-width: 768px) {
+  .jr-mascot {
+    width: 88px;
+  }
+}
