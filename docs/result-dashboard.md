@@ -55,3 +55,11 @@ Cùng ngôn ngữ với Sơ đồ học tập: đầu trang `.rd-head` (icon, c�
 - **Lộ trình cũ** (`/roadmap/history/:id`) dùng cùng dải tiến độ và khung, chỉ xem, không tick được.
 
 Đã xem bằng Chrome headless với một lộ trình test 10 tuần (Backend Web, sinh qua BE với LLM tắt nên dùng câu giải thích dự phòng) ở 1620x900 và 390x844: tick một mục (5%, 1/13 kỹ năng, tuần 1 lên 44%), chuyển sang tuần 4, không tràn ngang ở 390px.
+
+## Chế độ sáng / tối
+
+- **Mặt trời trong tranh núi ở chân sidebar là nút bật/tắt**: ban ngày là mặt trời vàng có quầng sáng và các tia nắng toả ra (chậm xoay, nhấp nháy nhẹ); bấm vào thì mặt trời lặn, hiện trăng lưỡi liềm và sao, cả app chuyển sang giao diện tối. Bấm lại để về sáng. Trên điện thoại (không có tranh) có nút mặt trời/mặt trăng cạnh avatar ở thanh trên. Mặt trời/trăng là nút có `aria-pressed` và nhãn "Chuyển sang chế độ tối/sáng", dùng được bằng Enter/Space.
+- **Lưu lựa chọn** trong `localStorage` (khoá `pathwise-theme`, mặc định sáng) qua `src/shared/theme.ts` và hook `useTheme`. Khi chuyển, màu chuyển mượt trong 0,4 giây (tắt nếu bật giảm chuyển động).
+- **Phạm vi**: `ThemeScope` đặt `data-theme="dark"` lên `<html>` chỉ khi đang ở khung ứng dụng (`AppShell`), quiz và onboarding; rời ra trang chủ hoặc đăng nhập thì gỡ, nên các trang đó luôn sáng. `theme-color` của trình duyệt đổi theo.
+- **Bảng màu tối** ở `src/styles/theme-dark.css` (nền #0f1713, bề mặt #16211b, primary xanh sage nhạt #d9e7d2 chữ tối, nâu đất sáng #c8a583 cho "nắm một phần"): khai báo lại cùng các token của theme Forest, rồi vá những màu mà CSS cũ viết cứng (chip, cảnh báo, nền modal, toast, chữ trắng trên nền primary). Màu của tranh núi là biến `--ls-*` trên `.dsh-foot` để dùng chung một bản vẽ cho cả hai chế độ.
+- Đã xem ở chế độ tối: Sơ đồ học tập (đồ thị, chi tiết, danh sách), Lộ trình (và hộp thoại tạo lại), Hồ sơ, quiz, admin (Hướng học, Kỹ năng, Skill graph, Tài liệu, Thống kê), điện thoại 390px.
