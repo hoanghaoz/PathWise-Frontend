@@ -21,6 +21,8 @@ import LandingPage from "./pages/landing/LandingPage";
 import OnboardingPage from "./pages/onboarding/OnboardingPage";
 import ProfilePage from "./pages/profile/ProfilePage";
 import ProgressPreview from "./pages/previews/ProgressPreview";
+import RoadmapHistoryDetailPage from "./pages/roadmap/RoadmapHistoryDetailPage";
+import RoadmapHistoryPage from "./pages/roadmap/RoadmapHistoryPage";
 import RoadmapPage from "./pages/roadmap/RoadmapPage";
 import { ROUTES } from "./shared/routes";
 
@@ -57,6 +59,14 @@ const App = () => (
                 <Route path={ROUTES.assessment} element={<AssessmentPage />} />
                 <Route element={<AppShell />}>
                   <Route path={ROUTES.roadmap} element={<RoadmapPage />} />
+                  <Route
+                    path={ROUTES.roadmapHistory}
+                    element={<RoadmapHistoryPage />}
+                  />
+                  <Route
+                    path={ROUTES.roadmapHistoryDetail}
+                    element={<RoadmapHistoryDetailPage />}
+                  />
                   <Route
                     path={ROUTES.progress}
                     element={

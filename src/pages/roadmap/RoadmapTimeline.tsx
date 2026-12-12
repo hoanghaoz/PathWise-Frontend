@@ -168,12 +168,15 @@ export function RoadmapTimeline({
   progress,
   pending,
   locked,
+  readOnly = false,
   onToggleItem,
 }: {
   roadmap: Roadmap;
   progress: RoadmapProgress | null;
   pending: ReadonlySet<string>;
   locked: boolean;
+  /** An archived roadmap: items show their state but can not be ticked. */
+  readOnly?: boolean;
   onToggleItem: (item: Item, done: boolean) => void;
 }) {
   const [toggled, setToggled] = useState<Record<string, boolean>>({});
@@ -217,7 +220,7 @@ export function RoadmapTimeline({
               }
               parts={parts}
               pending={pending}
-              locked={locked}
+              locked={locked || readOnly}
               onToggleItem={onToggleItem}
             />
           );
