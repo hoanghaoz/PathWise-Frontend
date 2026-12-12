@@ -58,7 +58,6 @@ const AdminDirectionsPage = () => {
       <PageHead
         eyebrow="Quản trị"
         title="Hướng học"
-        lead="Mỗi hướng học gom các kỹ năng của một lộ trình. Hướng dùng chung chứa kỹ năng nền tảng mà mọi hướng có thể yêu cầu trước."
         actions={
           <button
             type="button"

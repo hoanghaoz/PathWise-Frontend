@@ -16,7 +16,6 @@ const formatPercent = (value: number) =>
 interface SectionProps {
   id: string;
   title: string;
-  hint?: string;
   status: LoadStatus;
   error: string;
   onRetry: () => void;
@@ -28,7 +27,6 @@ interface SectionProps {
 const Section = ({
   id,
   title,
-  hint,
   status,
   error,
   onRetry,
@@ -39,7 +37,6 @@ const Section = ({
       <h2 id={id} className="h3">
         {title}
       </h2>
-      {hint && <p className="muted small">{hint}</p>}
     </div>
     {status === "loading" && (
       <SkeletonRows rows={3} label={`Đang tải: ${title}`} />
@@ -66,16 +63,14 @@ const Section = ({
 interface StatCardProps {
   label: string;
   value: ReactNode;
-  note?: ReactNode;
 }
 
-const StatCard = ({ label, value, note }: StatCardProps) => (
+const StatCard = ({ label, value }: StatCardProps) => (
   <li className="card card-pad od-stack">
     <span className="small muted">{label}</span>
     <p className="figure-xl">
       <span className="num">{value}</span>
     </p>
-    {note && <p className="small muted">{note}</p>}
   </li>
 );
 
@@ -113,7 +108,6 @@ const AdminStatisticsPage = () => {
       <PageHead
         eyebrow="Quản trị"
         title="Thống kê"
-        lead="Số liệu chỉ đọc về người dùng, lộ trình và tiến độ học."
         actions={
           <button
             type="button"
@@ -138,12 +132,10 @@ const AdminStatisticsPage = () => {
             <StatCard
               label="Lộ trình đã sinh"
               value={overview.data.totalRoadmaps}
-              note="Tính cả bản đã lưu trữ khi người dùng tạo lại."
             />
             <StatCard
               label="Lộ trình đang hoạt động"
               value={overview.data.activeRoadmaps}
-              note="Mỗi người chỉ có một lộ trình đang hoạt động."
             />
           </ul>
         )}
@@ -152,7 +144,6 @@ const AdminStatisticsPage = () => {
       <Section
         id="stat-retention"
         title="Còn cập nhật tiến độ sau 2 tuần"
-        hint="Người có lộ trình đầu tiên từ 14 ngày trở lên và vẫn đánh dấu hoàn thành bài từ ngày thứ 14 trở đi."
         status={retention.status}
         error={retention.error}
         onRetry={retention.retry}
@@ -192,7 +183,6 @@ const AdminStatisticsPage = () => {
       <Section
         id="stat-directions"
         title="Hướng học phổ biến"
-        hint="Số hồ sơ học theo từng hướng."
         status={directions.status}
         error={directions.error}
         onRetry={directions.retry}
@@ -228,7 +218,6 @@ const AdminStatisticsPage = () => {
       <Section
         id="stat-stuck"
         title="Kỹ năng hay bị bỏ dở"
-        hint="Người dùng bị tính là bỏ dở khi còn bài chưa xong dù tuần đã qua, trong lộ trình đang hoạt động. Tỉ lệ = số người bị trễ / số người được xếp học kỹ năng."
         status={stuck.status}
         error={stuck.error}
         onRetry={stuck.retry}

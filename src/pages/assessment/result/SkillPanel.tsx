@@ -11,12 +11,6 @@ const CHIP: Record<SkillStatus, string> = {
   NOT_MASTERED: "chip-not",
 };
 
-const HINT: Record<SkillStatus, string> = {
-  MASTERED: "Không cần học lại trong lộ trình.",
-  PARTIAL: "Vẫn học lại, nhưng chỉ khoảng một nửa thời gian.",
-  NOT_MASTERED: "Sẽ được xếp vào lộ trình học đầy đủ.",
-};
-
 interface SkillPanelProps {
   index: ExploreIndex;
   results: Record<string, NodeResult>;
@@ -70,15 +64,9 @@ const SkillPanel = ({
     return (
       <aside className="rd-panel" aria-label="Chi tiết kỹ năng">
         <div className="rd-panel-body">
-          <h2 className="h3">Bắt đầu từ đâu?</h2>
-          <p className="muted">
-            Đồ thị chỉ vẽ các kỹ năng nền tảng trước. Bấm vào một kỹ năng để vẽ
-            tiếp những kỹ năng học sau nó và xem chi tiết của kỹ năng đó tại
-            đây.
-          </p>
+          <h2 className="h3">Kỹ năng mục tiêu</h2>
           {goals.length > 0 && (
             <>
-              <h3 className="rd-sub">Kỹ năng mục tiêu của bạn</h3>
               <ul className="list-reset rd-links">{goals.map(link)}</ul>
             </>
           )}
@@ -125,8 +113,6 @@ const SkillPanel = ({
             <span className="chip chip-outline">Suy luận, không hỏi</span>
           )}
         </div>
-
-        {result && <p className="muted">{HINT[result.status]}</p>}
 
         <dl className="rd-meta">
           {difficulty && (

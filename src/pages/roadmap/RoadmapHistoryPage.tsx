@@ -83,7 +83,6 @@ const RoadmapHistoryPage = () => {
       <PageHead
         eyebrow="Lộ trình"
         title="Lịch sử lộ trình"
-        lead="Mỗi lần tạo lại, lộ trình cũ được giữ lại để bạn xem. Lộ trình cũ chỉ để xem, không tick được nữa."
         actions={
           <Link to={ROUTES.roadmap} className="btn btn-secondary">
             <Icon name="arrowL" className="icon-sm" />

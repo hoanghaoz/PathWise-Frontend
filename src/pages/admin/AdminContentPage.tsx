@@ -135,7 +135,6 @@ const AdminContentPage = () => {
       <PageHead
         eyebrow="Quản trị"
         title="Tài liệu"
-        lead="Mỗi kỹ năng cần đủ ba ô tài liệu: chính thức, hướng dẫn và video hoặc tiếng Việt."
         actions={
           <button
             type="button"

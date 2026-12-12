@@ -1626,3 +1626,266 @@ a.rp-res-row:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
+
+/* ---------- Fewer, larger words ----------
+ * Small print is the first thing to clutter a screen: inside the app nothing
+ * is smaller than 15px (chips 14px). */
+.dsh-main .small,
+.dsh-main .help,
+.dsh-main .error-text {
+  font-size: 0.9375rem;
+}
+.dsh-main .chip {
+  min-height: 28px;
+  font-size: 0.875rem;
+}
+.dsh-main .rp-stop-sub,
+.dsh-main .rp-item-meta,
+.dsh-main .rp-quota {
+  font-size: 0.9375rem;
+}
+.dsh-main .rp-res-meta {
+  font-size: 0.875rem;
+}
+.dsh-main .rp-stop-dates {
+  font-size: 0.9375rem;
+}
+.dsh-main .table th,
+.dsh-main .table td {
+  font-size: 0.9375rem;
+}
+
+/* ---------- Roadmap: regenerate bar, week dates ---------- */
+.rp-regen-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-8) var(--s-16);
+}
+.rp-regen-bar .rm-generating {
+  flex-basis: 100%;
+}
+.rp-quota {
+  margin: 0;
+  color: var(--ink-muted);
+}
+.rp-detail-dates {
+  margin-left: var(--s-12);
+  font-size: var(--fs-18);
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--ink-subtle);
+}
+
+/* ---------- Progress (/progress) ---------- */
+.pg-top {
+  display: grid;
+  gap: var(--s-32);
+  padding-bottom: var(--s-24);
+  border-bottom: 1px solid var(--border);
+}
+.pg-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--s-24);
+  margin: 0;
+}
+.pg-stats > div {
+  display: grid;
+  gap: 2px;
+  align-content: start;
+  padding-top: var(--s-12);
+  border-top: 2px solid var(--primary);
+}
+.pg-stats dt {
+  color: var(--ink-muted);
+  font-size: var(--fs-16);
+}
+.pg-stats dd {
+  margin: 0;
+  font-size: clamp(1.75rem, 1.3rem + 1.2vw, 2.5rem);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+.pg-stats dd small {
+  font-size: 0.55em;
+  letter-spacing: 0;
+  color: var(--ink-subtle);
+}
+.pg-stats .pg-date {
+  font-size: clamp(1.5rem, 1.1rem + 1vw, 2.1rem);
+}
+.pg-stats .pg-note {
+  font-size: var(--fs-16);
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--mastered);
+}
+.pg-stats .pg-note.is-late,
+.pg-todo-week.is-late {
+  color: var(--partial);
+}
+
+.pg-weeks {
+  display: grid;
+  gap: var(--s-16);
+}
+.pg-sec-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-8) var(--s-24);
+}
+.pg-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-8) var(--s-20, 20px);
+  font-size: 0.9375rem;
+  color: var(--ink-muted);
+}
+.pg-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-8);
+}
+.pg-key {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  background: var(--surface-alt);
+  border: 2px solid var(--border-strong);
+}
+.pg-key.is-done,
+.pg-col.is-done .pg-track span {
+  background: var(--mastered);
+  border-color: var(--mastered);
+}
+.pg-key.is-now,
+.pg-col.is-now .pg-track span {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+.pg-key.is-late,
+.pg-col.is-late .pg-track span {
+  background: var(--partial);
+  border-color: var(--partial);
+}
+.pg-chart {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(44px, 1fr));
+  gap: clamp(8px, 1.4vw, 20px);
+  align-items: end;
+}
+.pg-col {
+  display: grid;
+  gap: var(--s-8);
+  justify-items: center;
+}
+.pg-pct {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+.pg-track {
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  height: clamp(140px, 22vh, 240px);
+  border-radius: 10px;
+  background: var(--surface-alt);
+  overflow: hidden;
+}
+.pg-track span {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  border-radius: 10px 10px 0 0;
+  background: var(--border-strong);
+  transition: height 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.pg-col.is-now .pg-wk {
+  color: var(--ink);
+  font-weight: 700;
+}
+.pg-wk {
+  font-size: var(--fs-16);
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+
+.pg-lists {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-48);
+  align-items: start;
+}
+.pg-lists section {
+  display: grid;
+  gap: var(--s-12);
+  align-content: start;
+}
+.pg-todos {
+  border-top: 1px solid var(--border);
+}
+.pg-todo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-16);
+  min-height: 64px;
+  padding: var(--s-12) 0;
+  border-bottom: 1px solid var(--border);
+}
+.pg-todo-main {
+  display: grid;
+  min-width: 0;
+}
+.pg-todo-name {
+  font-size: var(--fs-18);
+  font-weight: 500;
+}
+.pg-todo-meta {
+  font-size: 0.9375rem;
+  color: var(--ink-muted);
+}
+.pg-todo-week {
+  flex: none;
+  font-size: var(--fs-16);
+  color: var(--ink-muted);
+}
+.pg-skill-state {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-16);
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+.pg-skill-state .icon {
+  width: 18px;
+  height: 18px;
+}
+.pg-skill-state.is-done {
+  color: var(--mastered);
+}
+.pg-skill-state.is-part {
+  color: var(--partial);
+}
+.pg-open {
+  justify-self: start;
+}
+@media (max-width: 899px) {
+  .pg-lists {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-32);
+  }
+}
+.pg-col.is-late .pg-track {
+  box-shadow: inset 0 0 0 2px var(--partial);
+}
+.pg-col.is-now .pg-track {
+  box-shadow: inset 0 0 0 2px var(--primary);
+}

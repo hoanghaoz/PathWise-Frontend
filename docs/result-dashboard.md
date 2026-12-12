@@ -43,18 +43,22 @@ Tên, chip trạng thái, mục tiêu, suy luận; ý nghĩa của trạng thái
 - Chưa thử trên thiết bị thật và trình đọc màn hình.
 - Màn quiz (`/assessment`) và onboarding vẫn là layout tập trung, cột hẹp, không nằm trong khung sidebar.
 
-## Lộ trình học (`/roadmap`)
+## Lộ trình học (`/roadmap`) và Tiến độ (`/progress`)
 
-Cùng ngôn ngữ với Sơ đồ học tập: đầu trang `.rd-head` (icon, câu giải thích của lộ trình, dải đồi mờ, nút "Lịch sử lộ trình"), rồi một dải tiến độ không đóng khung, rồi một khung duy nhất. Logic (sinh, tạo lại, tick, quota, lỗi) giữ nguyên của Hạ trong `RoadmapPage.tsx`; chỉ phần hiển thị đổi. CSS tiền tố `rp-` trong `dashboard.css`.
+Hai màn tách nhau: **Lộ trình chỉ nói về lộ trình, Tiến độ nói về tiến độ.** Logic (sinh, tạo lại, tick, quota, lỗi) của Hạ giữ nguyên; chỉ phần hiển thị đổi. CSS tiền tố `rp-` (lộ trình) và `pg-` (tiến độ) trong `dashboard.css`.
 
-- **Dải tiến độ** (`RoadmapSummary.tsx`): một con số % lớn, thanh tiến độ, các thông tin phụ trên một dòng (kỹ năng xong, tuần hiện tại, ngày tạo), hạn và số giờ/tuần; nút "Tạo lại lộ trình" và số lượt còn lại ở bên phải.
-- **Con đường các tuần** (`RoadmapTimeline.tsx`, cột trái, dính khi cuộn): mỗi tuần là một trạm trên đường dọc. Đã xong: nút xanh có dấu tick và đoạn đường tô xanh; tuần này: nút có vòng sáng; đang chậm: nâu đất; sắp tới: viền xám. Trạng thái luôn có chữ đi kèm, không chỉ màu. Bàn phím: một điểm Tab cho cả danh sách, mũi tên lên/xuống, Home/End để đi giữa các tuần.
-- **Tuần đang chọn** (cột phải): ngày, tên tuần, trạng thái, % và tổng giờ, mục tiêu tuần, rồi từng mục học dạng hàng kẻ: ô tick tròn, tên kỹ năng, thời lượng, phần (nếu kỹ năng chia nhiều tuần), ghi chú và tối đa 3 tài liệu (ngôn ngữ, tiêu đề, loại, thời lượng, mở tab mới). Nút "Tuần trước / Tuần sau" ở cuối.
-- **Tuần hiện ra đầu tiên**: tuần sớm nhất còn bị chậm, nếu không thì tuần này; chọn một lần khi tiến độ tải xong, sau đó chỉ người học đổi, nên tick xong mục cuối không bị nhảy sang tuần khác.
-- **Dưới 900px**: các tuần thành một hàng cuộn ngang ở đầu khung, chi tiết tuần ở dưới.
-- **Lộ trình cũ** (`/roadmap/history/:id`) dùng cùng dải tiến độ và khung, chỉ xem, không tick được.
+**Lộ trình** (`RoadmapPage.tsx`): đầu trang `.rd-head` (icon, câu giải thích của lộ trình, dải đồi mờ, nút "Xem tiến độ" và "Lịch sử"), một dòng nút "Tạo lại lộ trình" kèm "Còn 2/3 lượt tạo hôm nay.", rồi một khung duy nhất:
 
-Đã xem bằng Chrome headless với một lộ trình test 10 tuần (Backend Web, sinh qua BE với LLM tắt nên dùng câu giải thích dự phòng) ở 1620x900 và 390x844: tick một mục (5%, 1/13 kỹ năng, tuần 1 lên 44%), chuyển sang tuần 4, không tràn ngang ở 390px.
+- **Cột trái, con đường các tuần** (`RoadmapTimeline.tsx`, dính khi cuộn): mỗi tuần là một trạm (xong: nút xanh có tick, tuần này: có vòng sáng, chậm: nâu đất, sắp tới: viền xám); dưới tên tuần chỉ có % (và "Tuần này"/"Đang chậm" khi cần). Bàn phím: một điểm Tab, mũi tên, Home/End.
+- **Cột phải**: tên tuần, ngày, trạng thái, % và tổng giờ, rồi từng mục học (ô tick tròn, tên, thời lượng, tối đa 3 tài liệu).
+- Tuần hiện ra đầu tiên là tuần sớm nhất còn chậm, nếu không có thì tuần này. Dưới 900px các tuần thành một hàng cuộn ngang.
+- Lộ trình cũ (`/roadmap/history/:id`) dùng cùng khung, chỉ xem.
+
+**Tiến độ** (`pages/progress/`, dữ liệu từ `GET /roadmap/active` và `/roadmap/active/progress`, không cần sửa BE): % lớn kèm thanh và chip đúng hạn/chậm; bốn số (kỹ năng xong, tuần hiện tại, ngày dự kiến xong, hạn và còn bao nhiêu ngày); biểu đồ cột phần trăm từng tuần (xanh: xong, đen: tuần này, nâu: đang chậm); "Cần học tiếp" (mục chưa tick của các tuần đã đến, cũ nhất trước; nếu không trễ thì các mục sắp tới); "Kỹ năng" (đang học và đã xong). Ngày dự kiến xong = ngày kết thúc tuần cuối cộng số tuần đang chậm (ước tính, tính ở FE trong `progressStats.ts`). Chưa có lộ trình thì hiện lời mời đến `/roadmap`.
+
+## Ít chữ, chữ to
+
+Nguyên tắc cho mọi màn trong ứng dụng: mỗi màn một việc chính, bỏ câu giải thích mà tiêu đề hoặc số đã nói rồi, bỏ nhãn nhỏ phía trên tiêu đề (`PageHead` không còn hiện `eyebrow`), không có chữ dưới 15px (chip 14px, trong `dashboard.css`).
 
 ## Chế độ sáng / tối
 

@@ -110,7 +110,6 @@ export function RoadmapItemRow({
             </span>
           )}
         </p>
-        {item.note && <p className="rp-item-note">{item.note}</p>}
         {resources.length > 0 && (
           <ul
             className="rp-res list-reset"

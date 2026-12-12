@@ -80,7 +80,6 @@ const RoadmapPage = () => {
   const [failure, setFailure] = useState<GenerateFailure | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [announcement, setAnnouncement] = useState("");
-  const [progressFailed, setProgressFailed] = useState(false);
   const generatingRef = useRef(false);
   const progressRequest = useRef(0);
   const summaryHeading = useRef<HTMLHeadingElement>(null);
@@ -107,21 +106,17 @@ const RoadmapPage = () => {
 
   const refreshProgress = async (announce: boolean) => {
     const request = ++progressRequest.current;
-    setProgressFailed(false);
     try {
       const next = await roadmapService.getProgress();
       if (request !== progressRequest.current) return;
       setChanges((prev) => ({ ...prev, progress: next }));
-      if (!next) setProgressFailed(true);
       if (announce && next) {
         setAnnouncement(
           `Đã hoàn thành ${Math.round(next.totalPercent)}% lộ trình, xong ${next.skillsCompleted}/${next.skillsTotal} kỹ năng.`,
         );
       }
     } catch {
-      // Keep the last numbers if there are any; with none, the summary
-      // offers a retry instead of loading forever.
-      if (request === progressRequest.current) setProgressFailed(true);
+      // Keep the last numbers; the week states just stay as they were.
     }
   };
 
@@ -235,18 +230,21 @@ const RoadmapPage = () => {
           <Icon name="route" />
         </span>
         <div className="rd-head-text">
-          <p className="eyebrow">Lộ trình</p>
           <h1 id="page-title" tabIndex={-1}>
             Lộ trình học
           </h1>
-          <p className="lead">
-            {roadmap?.explanation ??
-              "Mỗi tuần là một chặng. Tick từng mục khi học xong để PathWise theo kịp tiến độ của bạn."}
-          </p>
+          {roadmap?.explanation && (
+            <p className="lead">{roadmap.explanation}</p>
+          )}
         </div>
-        <Link to={ROUTES.roadmapHistory} className="btn btn-secondary">
-          Lịch sử lộ trình
-        </Link>
+        <div className="od-cluster">
+          <Link to={ROUTES.progress} className="btn btn-secondary">
+            Xem tiến độ
+          </Link>
+          <Link to={ROUTES.roadmapHistory} className="btn btn-secondary">
+            Lịch sử
+          </Link>
+        </div>
       </header>
 
       {load.status === "loading" && !data && (
@@ -286,10 +284,6 @@ const RoadmapPage = () => {
         <>
           {failureView}
           <RoadmapSummary
-            roadmap={roadmap}
-            progress={progress}
-            progressFailed={progressFailed}
-            onRetryProgress={() => void refreshProgress(false)}
             headingRef={summaryHeading}
             quota={data.quota}
             generating={generating}

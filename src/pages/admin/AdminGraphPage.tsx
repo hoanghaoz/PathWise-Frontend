@@ -245,11 +245,7 @@ const AdminGraphPage = () => {
 
   return (
     <div className="page page-wide">
-      <PageHead
-        eyebrow="Quản trị"
-        title="Skill graph"
-        lead="Xem và sửa quan hệ tiên quyết giữa các kỹ năng của từng hướng học."
-      />
+      <PageHead eyebrow="Quản trị" title="Skill graph" />
       {directions.status === "ready" && directions.data && (
         <div className="field" style={{ maxWidth: 360 }}>
           <label htmlFor="adm-direction">Hướng học</label>

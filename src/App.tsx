@@ -8,7 +8,6 @@ import RequireProfile from "./components/routing/RequireProfile";
 import AuthProvider from "./contexts/AuthProvider";
 import LearningProfileProvider from "./contexts/LearningProfileProvider";
 import ToastProvider from "./contexts/ToastProvider";
-import ComingSoonPage from "./pages/ComingSoonPage";
 import AssessmentPage from "./pages/assessment/AssessmentPage";
 import AssessmentResultPage from "./pages/assessment/AssessmentResultPage";
 import AdminContentPage from "./pages/admin/AdminContentPage";
@@ -23,6 +22,7 @@ import ResetPasswordPage from "./pages/auth/ResetPasswordPage";
 import LandingPage from "./pages/landing/LandingPage";
 import OnboardingPage from "./pages/onboarding/OnboardingPage";
 import ProfilePage from "./pages/profile/ProfilePage";
+import ProgressPage from "./pages/progress/ProgressPage";
 import RoadmapHistoryDetailPage from "./pages/roadmap/RoadmapHistoryDetailPage";
 import RoadmapHistoryPage from "./pages/roadmap/RoadmapHistoryPage";
 import RoadmapPage from "./pages/roadmap/RoadmapPage";
@@ -69,17 +69,7 @@ const App = () => (
                     path={ROUTES.roadmapHistoryDetail}
                     element={<RoadmapHistoryDetailPage />}
                   />
-                  <Route
-                    path={ROUTES.progress}
-                    element={
-                      <ComingSoonPage
-                        eyebrow="Tiến độ"
-                        title="Tiến độ học"
-                        icon="chart"
-                        text="Phần trăm hoàn thành và trạng thái đúng hạn/chậm sẽ hiện ở đây khi bạn có lộ trình."
-                      />
-                    }
-                  />
+                  <Route path={ROUTES.progress} element={<ProgressPage />} />
                   <Route
                     path={ROUTES.result}
                     element={<AssessmentResultPage />}

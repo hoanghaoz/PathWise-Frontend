@@ -183,7 +183,9 @@ export function RoadmapTimeline({
                       <span className="rp-stop-dates">{weekDates(week)}</span>
                     </span>
                     <span className="rp-stop-sub">
-                      {WEEK_STATE[state].label} · {week.items.length} mục ·{" "}
+                      {state === "current" || state === "late"
+                        ? `${WEEK_STATE[state].label} · `
+                        : ""}
                       {percent}%
                     </span>
                   </span>
@@ -197,10 +199,10 @@ export function RoadmapTimeline({
       <div className="rp-detail" id={detailId}>
         <header className="rp-detail-head">
           <div>
-            <p className="eyebrow">{weekDates(shown)}</p>
             <h3 tabIndex={-1} ref={detail}>
               Tuần {shown.weekNumber}
               <span className="sr-only"> trên {weeks.length}</span>
+              <span className="rp-detail-dates">{weekDates(shown)}</span>
             </h3>
           </div>
           <div className="rp-detail-state">
@@ -219,8 +221,6 @@ export function RoadmapTimeline({
         <div className="rp-week-bar" aria-hidden="true">
           <span style={{ width: `${shownPercent}%` }} />
         </div>
-
-        {shown.objective && <p className="rp-objective">{shown.objective}</p>}
 
         <ul className="list-reset rp-items">
           {shown.items.map((item) => (

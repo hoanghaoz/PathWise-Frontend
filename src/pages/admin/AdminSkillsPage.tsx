@@ -88,7 +88,6 @@ const AdminSkillsPage = () => {
       <PageHead
         eyebrow="Quản trị"
         title="Kỹ năng"
-        lead="Mỗi kỹ năng thuộc một hoặc nhiều hướng học. Cạnh tiên quyết giữa các kỹ năng được chỉnh ở trang Skill graph."
         actions={
           <button
             type="button"

@@ -27,9 +27,6 @@ const NextSkills = ({
         <h2 id="next-h" className="h3">
           Nên học tiếp
         </h2>
-        <p className="muted small">
-          Các kỹ năng chưa nắm mà bạn đã đủ nền tảng để bắt đầu.
-        </p>
       </div>
       <Link to={ROUTES.roadmap} className="btn btn-secondary">
         Xem toàn bộ lộ trình <Icon name="arrowR" />

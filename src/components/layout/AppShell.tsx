@@ -95,14 +95,12 @@ const AppShell = () => {
             {!admin && (
               <p className="dsh-cheer">
                 <strong>Cố lên nhé!</strong>
-                <span>Mỗi kỹ năng đã nắm là thêm một đoạn đường.</span>
               </p>
             )}
             <div className="dsh-user">
               {avatar}
               <span className="dsh-user-text">
                 <strong className="od-truncate">{user.username}</strong>
-                <small className="od-truncate">{user.email}</small>
               </span>
               {logoutButton}
             </div>

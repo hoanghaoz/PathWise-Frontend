@@ -30,22 +30,10 @@ import type {
   SkillResult,
 } from "../../types/assessmentTypes";
 
-const GROUPS: { status: SkillStatus; chip: string; hint: string }[] = [
-  {
-    status: "NOT_MASTERED",
-    chip: "chip-not",
-    hint: "Sẽ được xếp vào lộ trình học đầy đủ.",
-  },
-  {
-    status: "PARTIAL",
-    chip: "chip-partial",
-    hint: "Vẫn học lại, nhưng chỉ khoảng một nửa thời gian.",
-  },
-  {
-    status: "MASTERED",
-    chip: "chip-mastered",
-    hint: "Không cần học lại trong lộ trình.",
-  },
+const GROUPS: { status: SkillStatus }[] = [
+  { status: "NOT_MASTERED" },
+  { status: "PARTIAL" },
+  { status: "MASTERED" },
 ];
 
 const clampZoom = (z: number) =>
@@ -175,13 +163,12 @@ const ResultBody = ({ result }: { result: AssessmentResult }) => {
           <Icon name="graph" />
         </span>
         <div className="rd-head-text">
-          <p className="eyebrow">Kết quả đánh giá</p>
           <h1 id="page-title" tabIndex={-1}>
             Sơ đồ học tập
           </h1>
           <p className="lead">
-            Làm ngày {formatDate(result.completedAt)} · {result.questionsAsked}{" "}
-            câu đã trả lời · {result.skills.length} kỹ năng được đánh giá
+            {result.skills.length} kỹ năng · làm ngày{" "}
+            {formatDate(result.completedAt)}
           </p>
         </div>
         <div className="rd-seg" role="group" aria-label="Cách xem">
@@ -297,9 +284,7 @@ const ResultBody = ({ result }: { result: AssessmentResult }) => {
                     label="Skill graph tô màu theo kết quả đánh giá: đã nắm, nắm một phần, chưa nắm. Bấm vào một kỹ năng để vẽ các kỹ năng học sau nó."
                   />
                   {expanded.size === 0 && (
-                    <p className="rd-hint">
-                      Bấm vào một kỹ năng để vẽ các kỹ năng học tiếp theo.
-                    </p>
+                    <p className="rd-hint">Bấm vào một kỹ năng để mở tiếp</p>
                   )}
                 </>
               )}
@@ -343,7 +328,6 @@ const ResultBody = ({ result }: { result: AssessmentResult }) => {
                   <h3 className="strong">
                     {STATUS_LABEL[group.status]} ({skills.length})
                   </h3>
-                  <p className="muted small">{group.hint}</p>
                   <ul className="list-reset">
                     {skills.map((skill) => (
                       <SkillRow key={skill.skillPublicId} skill={skill} />
