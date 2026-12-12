@@ -2336,3 +2336,223 @@ a.rp-res-row:focus-visible {
 .xg-edge.lit {
   stroke-width: 3;
 }
+
+/* ---------- Practice (/practice/:skillSlug): pr- ---------- */
+.pr-page {
+  display: grid;
+  gap: var(--s-24);
+}
+.pr-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-8);
+}
+.pr-pick {
+  display: grid;
+  gap: var(--s-4);
+  min-width: 11rem;
+  padding: var(--s-8) var(--s-12);
+  text-align: left;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--r-control);
+  cursor: pointer;
+}
+.pr-pick:hover {
+  border-color: var(--border-strong);
+}
+.pr-pick.is-selected {
+  border-color: var(--ink);
+  background: var(--surface-alt);
+}
+.pr-pick-title {
+  font-weight: 600;
+}
+.pr-pick-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-8);
+  font-size: var(--fs-12);
+  color: var(--ink-muted);
+}
+.pr-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-24);
+}
+@media (min-width: 62rem) {
+  .pr-layout {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    align-items: start;
+  }
+}
+.pr-pane {
+  display: grid;
+  gap: var(--s-16);
+  min-width: 0;
+}
+.pr-statement {
+  display: grid;
+  gap: var(--s-12);
+  line-height: 1.6;
+}
+.pr-statement :where(h1, h2, h3, h4) {
+  margin: var(--s-8) 0 0;
+  font-size: var(--fs-16);
+}
+.pr-statement :where(p, ul, ol, pre) {
+  margin: 0;
+}
+.pr-statement :where(ul, ol) {
+  padding-left: var(--s-24);
+}
+.pr-statement :where(code) {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  padding: 0 var(--s-4);
+  background: var(--surface-alt);
+  border-radius: 4px;
+}
+.pr-statement pre {
+  overflow-x: auto;
+  padding: var(--s-12);
+  background: var(--surface-alt);
+  border-radius: var(--r-control);
+}
+.pr-statement pre code {
+  padding: 0;
+  background: none;
+}
+.pr-subhead {
+  margin: var(--s-8) 0 0;
+  font-size: var(--fs-14);
+  color: var(--ink-muted);
+}
+.pr-cases {
+  display: grid;
+}
+.pr-case {
+  padding: var(--s-12) 0;
+  border-top: 1px solid var(--border);
+}
+.pr-case-title,
+.pr-label {
+  margin: 0 0 var(--s-4);
+  font-size: var(--fs-12);
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+.pr-code {
+  margin: 0 0 var(--s-8);
+  padding: var(--s-8) var(--s-12);
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: var(--fs-14);
+  white-space: pre-wrap;
+  word-break: break-word;
+  background: var(--surface-alt);
+  border-radius: var(--r-control);
+}
+.pr-code-error {
+  color: var(--danger);
+  background: var(--danger-soft);
+}
+.pr-note {
+  margin: 0;
+  font-size: var(--fs-14);
+  color: var(--ink-muted);
+}
+.pr-editor {
+  min-height: 18rem;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--r-control);
+}
+.pr-editor .cm-editor {
+  min-height: 18rem;
+  max-height: 32rem;
+}
+.pr-editor .cm-scroller {
+  overflow: auto;
+}
+.pr-actions {
+  align-items: center;
+}
+.pr-tabs {
+  display: flex;
+  gap: var(--s-16);
+  border-bottom: 1px solid var(--border);
+}
+.pr-tab {
+  padding: var(--s-8) 0;
+  color: var(--ink-muted);
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+}
+.pr-tab.is-on {
+  color: var(--ink);
+  font-weight: 600;
+  border-bottom-color: var(--partial);
+}
+.pr-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s-12);
+  margin: 0 0 var(--s-8);
+  font-size: var(--fs-16);
+}
+.pr-summary.is-ok strong,
+.pr-result.is-ok .pr-result-head .icon,
+.pr-history-status.is-ok {
+  color: var(--mastered);
+}
+.pr-summary.is-bad strong,
+.pr-result.is-bad .pr-result-head .icon,
+.pr-history-status.is-bad {
+  color: var(--danger);
+}
+.pr-result-list {
+  display: grid;
+}
+.pr-result {
+  padding: var(--s-12) 0;
+  border-top: 1px solid var(--border);
+}
+.pr-result-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-8);
+  margin: 0 0 var(--s-8);
+}
+.pr-result-title {
+  font-weight: 600;
+}
+.pr-result-meta {
+  margin-left: auto;
+  font-size: var(--fs-12);
+  color: var(--ink-muted);
+}
+.pr-history {
+  display: grid;
+}
+.pr-history-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-8) var(--s-16);
+  padding: var(--s-8) 0;
+  border-top: 1px solid var(--border);
+  font-size: var(--fs-14);
+}
+.pr-history-row .btn {
+  margin-left: auto;
+}
+.pr-history-status {
+  font-weight: 600;
+}
