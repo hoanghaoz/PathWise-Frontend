@@ -851,3 +851,534 @@
     justify-content: center;
   }
 }
+
+/* ---------- Roadmap (/roadmap and a past roadmap) ----------
+ * The heading reuses .rd-head. A strip with one figure, then one frame: the
+ * weeks as stops on a path (left) and the chosen week (right).
+ */
+.rp-page {
+  gap: var(--s-20, 20px);
+}
+.rp-page .rd-head .btn {
+  flex: none;
+}
+
+.rp-strip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--s-16) var(--s-40, 40px);
+  padding: var(--s-8) 0 var(--s-20, 20px);
+  border-bottom: 1px solid var(--border);
+}
+.rp-strip > .rm-generating {
+  grid-column: 1 / -1;
+}
+.rp-progress {
+  display: flex;
+  align-items: center;
+  gap: var(--s-24);
+  min-width: 0;
+}
+.rp-figure {
+  display: flex;
+  align-items: baseline;
+  margin: 0;
+  font-size: clamp(3rem, 2rem + 3vw, 4.5rem);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: var(--ink);
+}
+.rp-figure-unit {
+  font-size: 0.45em;
+  color: var(--ink-muted);
+}
+.rp-progress-main {
+  display: grid;
+  gap: var(--s-8);
+  flex: 1;
+  min-width: 0;
+}
+.rp-progress-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-8);
+  margin: 0;
+  font-size: var(--fs-16);
+}
+.rp-bar,
+.rp-week-bar {
+  height: 12px;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  overflow: hidden;
+}
+.rp-bar span,
+.rp-week-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--primary);
+}
+.rp-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-4) var(--s-24);
+  color: var(--ink-muted);
+  font-size: var(--fs-14);
+}
+.rp-basis {
+  margin: 0;
+  font-size: var(--fs-14);
+  color: var(--ink-subtle);
+}
+.rp-regen {
+  display: grid;
+  justify-items: end;
+  gap: var(--s-8);
+  max-width: 360px;
+  text-align: right;
+}
+.rp-regen p {
+  margin: 0;
+}
+.rp-progress-failed {
+  display: flex;
+  align-items: center;
+  gap: var(--s-12);
+}
+
+/* One frame; the rail's tint and the dividing rule are painted by the frame,
+   so the rail itself can stay sticky while the week is read. */
+.rp-board {
+  --rail-w: clamp(280px, 23vw, 360px);
+  --rail-bg: color-mix(in oklab, var(--surface-alt) 55%, var(--surface));
+  display: grid;
+  grid-template-columns: var(--rail-w) minmax(0, 1fr);
+  align-items: start;
+  border: 1px solid var(--border);
+  border-radius: var(--r-card);
+  background: linear-gradient(
+    90deg,
+    var(--rail-bg) var(--rail-w),
+    var(--border) var(--rail-w) calc(var(--rail-w) + 1px),
+    var(--surface) calc(var(--rail-w) + 1px)
+  );
+}
+.rp-rail {
+  position: sticky;
+  top: var(--s-16);
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  padding: var(--s-20, 20px) var(--s-12);
+  border-radius: var(--r-card) 0 0 var(--r-card);
+}
+.rp-stop {
+  position: relative;
+}
+/* The path: a line through every stop, green where the weeks are done. */
+.rp-stop::before {
+  content: "";
+  position: absolute;
+  left: 31px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--border-strong);
+}
+.rp-stop:first-child::before {
+  top: 50%;
+}
+.rp-stop:last-child::before {
+  bottom: 50%;
+}
+.rp-stop:only-child::before {
+  display: none;
+}
+.rp-stop.is-done::before {
+  background: var(--primary);
+}
+.rp-stop button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--s-12);
+  width: 100%;
+  min-height: 64px;
+  padding: var(--s-8) var(--s-12);
+  border: 0;
+  border-radius: var(--r-card);
+  background: none;
+  font: inherit;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .rp-stop button:hover .rp-stop-title {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+.rp-stop button[aria-current="step"] {
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--border);
+}
+.rp-stop button:focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
+}
+.rp-node {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border: 2px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-muted);
+}
+.rp-node .icon {
+  width: 20px;
+  height: 20px;
+}
+.rp-stop.is-done .rp-node {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--primary-ink);
+}
+.rp-stop.is-late .rp-node {
+  border-color: var(--partial);
+  background: var(--partial-soft);
+  color: #6e5440;
+}
+.rp-stop.is-now .rp-node {
+  border-color: var(--primary);
+  background: var(--accent);
+  color: var(--primary);
+  box-shadow: 0 0 0 5px color-mix(in oklab, var(--accent) 60%, transparent);
+}
+.rp-stop-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.rp-stop-title {
+  font-weight: 600;
+  font-size: var(--fs-16);
+}
+.rp-stop-dates {
+  margin-left: var(--s-8);
+  font-weight: 400;
+  font-size: var(--fs-14);
+  color: var(--ink-subtle);
+}
+.rp-stop-sub {
+  font-size: var(--fs-14);
+  color: var(--ink-muted);
+}
+
+.rp-detail {
+  display: grid;
+  gap: var(--s-16);
+  align-content: start;
+  min-width: 0;
+  padding: clamp(20px, 2.4vw, 40px);
+}
+.rp-detail-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--s-12) var(--s-24);
+}
+.rp-detail-head h3 {
+  font-size: clamp(1.75rem, 1.3rem + 1.2vw, 2.5rem);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.rp-detail-head h3:focus {
+  outline: none;
+}
+.rp-detail-state {
+  display: flex;
+  align-items: center;
+  gap: var(--s-16);
+  color: var(--ink-muted);
+}
+.rp-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 var(--s-12);
+  border-radius: 999px;
+  background: var(--surface-alt);
+  font-size: var(--fs-14);
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+.rp-state .icon {
+  width: 16px;
+  height: 16px;
+}
+.rp-state.is-current {
+  background: var(--primary);
+  color: var(--primary-ink);
+}
+.rp-state.is-done {
+  background: var(--mastered-soft);
+  color: #1d4a31;
+}
+.rp-state.is-late {
+  background: var(--partial-soft);
+  color: #6e5440;
+}
+.rp-week-bar {
+  height: 6px;
+}
+.rp-objective {
+  margin: 0;
+  max-width: 72ch;
+  font-size: var(--fs-18);
+  color: var(--ink);
+}
+
+.rp-items {
+  border-top: 1px solid var(--border);
+}
+.rp-item {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: var(--s-16);
+  padding: var(--s-20, 20px) 0;
+  border-bottom: 1px solid var(--border);
+}
+.rp-check {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  margin-top: 2px;
+}
+.rp-check input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.rp-check input:disabled {
+  cursor: not-allowed;
+}
+.rp-tick {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 2px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: transparent;
+  pointer-events: none;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+.rp-tick .icon {
+  width: 18px;
+  height: 18px;
+}
+.rp-check input:checked + .rp-tick {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--primary-ink);
+}
+@media (hover: hover) {
+  .rp-check input:not(:disabled):not(:checked):hover + .rp-tick {
+    border-color: var(--primary);
+    color: var(--border-strong);
+  }
+}
+.rp-check input:focus-visible + .rp-tick {
+  box-shadow: var(--ring);
+}
+.rp-item-body {
+  min-width: 0;
+}
+.rp-item-title {
+  margin: 0;
+  font-size: var(--fs-18);
+  font-weight: 600;
+  line-height: 1.35;
+}
+.rp-item.is-done .rp-item-title {
+  color: var(--ink-muted);
+}
+.rp-item-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-8) var(--s-12);
+  margin: var(--s-4) 0 0;
+  font-size: var(--fs-14);
+  color: var(--ink-muted);
+}
+.rp-item-note {
+  margin: var(--s-8) 0 0;
+  color: var(--ink-muted);
+}
+.rp-res {
+  margin-top: var(--s-12);
+  border-top: 1px solid var(--border);
+}
+.rp-res li {
+  border-bottom: 1px solid var(--border);
+}
+.rp-res li:last-child {
+  border-bottom: 0;
+}
+.rp-res-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s-12);
+  min-height: 52px;
+  padding: var(--s-8) var(--s-4);
+  color: var(--ink);
+  text-decoration: none;
+}
+.rp-lang {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 22px;
+  flex: none;
+  border-radius: 6px;
+  background: var(--surface-alt);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+.rp-res-text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.rp-res-title {
+  font-weight: 500;
+}
+.rp-res-meta {
+  font-size: 13px;
+  color: var(--ink-subtle);
+}
+.rp-ext {
+  flex: none;
+  color: var(--ink-subtle);
+}
+@media (hover: hover) {
+  a.rp-res-row:hover .rp-res-title {
+    color: var(--accent-ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  a.rp-res-row:hover .rp-ext {
+    color: var(--accent-ink);
+  }
+}
+a.rp-res-row:focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
+  border-radius: var(--r-control);
+}
+.rp-step {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-12);
+}
+
+.rp-empty {
+  display: grid;
+  gap: var(--s-16);
+  justify-items: start;
+  max-width: 760px;
+  padding: var(--s-24) 0;
+}
+.rp-empty .rm-regen {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+@media (max-width: 899px) {
+  .rp-strip {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rp-regen {
+    justify-items: start;
+    text-align: left;
+    max-width: none;
+  }
+  .rp-board {
+    grid-template-columns: minmax(0, 1fr);
+    background: var(--surface);
+  }
+  .rp-rail {
+    position: static;
+    max-height: none;
+    overflow-x: auto;
+    padding: var(--s-12);
+    border-bottom: 1px solid var(--border);
+    border-radius: var(--r-card) var(--r-card) 0 0;
+    background: var(--rail-bg);
+  }
+  .rp-rail ol {
+    display: flex;
+    gap: var(--s-4);
+  }
+  .rp-stop::before {
+    display: none;
+  }
+  .rp-stop button {
+    flex-direction: column;
+    gap: var(--s-4);
+    min-width: 72px;
+    padding: var(--s-8);
+  }
+  .rp-stop-dates,
+  .rp-stop-sub {
+    display: none;
+  }
+  .rp-stop-title {
+    font-size: var(--fs-14);
+    white-space: nowrap;
+  }
+}
+@media (max-width: 599px) {
+  .rp-progress {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--s-12);
+  }
+  .rp-page .rd-head {
+    flex-wrap: wrap;
+  }
+  .rp-page .rd-head-icon {
+    width: 56px;
+    height: 56px;
+  }
+  .rp-page .rd-head-text {
+    flex-basis: calc(100% - 76px);
+  }
+  .rp-item {
+    grid-template-columns: 32px minmax(0, 1fr);
+    gap: var(--s-12);
+  }
+}

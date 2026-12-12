@@ -1,7 +1,6 @@
 import { Link, Navigate, useParams } from "react-router-dom";
 
 import EmptyState from "../../components/EmptyState";
-import { CompanionNote } from "../../components/journey/CompanionNote";
 import PageHead from "../../components/PageHead";
 import { SkeletonRows } from "../../components/Skeleton";
 import { useLoad } from "../../hooks/useLoad";
@@ -57,7 +56,7 @@ const RoadmapHistoryDetailPage = () => {
   const basis = roadmap && basisText(roadmap.deadline, roadmap.hoursPerWeek);
 
   return (
-    <div className="page rm-page">
+    <div className="page page-wide rm-page rp-page">
       <PageHead
         eyebrow="Lịch sử lộ trình"
         title={
@@ -108,29 +107,24 @@ const RoadmapHistoryDetailPage = () => {
 
       {load.status === "ready" && roadmap && stats && (
         <>
-          <section
-            className="card card-pad rm-summary"
-            aria-labelledby="rm-summary-title"
-          >
+          <section className="rp-strip" aria-labelledby="rm-summary-title">
             <h2 id="rm-summary-title" className="sr-only">
               Tổng quan lộ trình
             </h2>
-            <div className="rm-overview">
-              <div className="rm-figure">
-                <p className="figure-xl">
-                  <span className="num">
-                    {stats.percent}
-                    <small>%</small>
+            <div className="rp-progress">
+              <p className="rp-figure">
+                <span className="num">{stats.percent}</span>
+                <span className="rp-figure-unit">%</span>
+              </p>
+              <div className="rp-progress-main">
+                <p className="rp-progress-head">
+                  <span>
+                    Đã học {formatMinutes(stats.done)} trên{" "}
+                    {formatMinutes(stats.total)}
                   </span>
                 </p>
-                <p className="small muted">
-                  đã học {formatMinutes(stats.done)} trên{" "}
-                  {formatMinutes(stats.total)}
-                </p>
-              </div>
-              <div className="rm-overview-main">
                 <div
-                  className="progress"
+                  className="rp-bar"
                   role="progressbar"
                   aria-label="Tiến độ lộ trình"
                   aria-valuemin={0}
@@ -140,19 +134,15 @@ const RoadmapHistoryDetailPage = () => {
                 >
                   <span style={{ width: `${stats.percent}%` }} />
                 </div>
-                <ul className="rm-facts list-reset">
+                <ul className="rp-facts list-reset">
                   <li>{roadmap.weeks.length} tuần</li>
                   <li>Tạo ngày {formatDate(roadmap.generatedAt)}</li>
                 </ul>
-                {basis && <p className="small muted">{basis}</p>}
+                {basis && <p className="rp-basis">{basis}</p>}
               </div>
             </div>
-            {roadmap.explanation && (
-              <CompanionNote className="rm-explain">
-                <p>{roadmap.explanation}</p>
-              </CompanionNote>
-            )}
           </section>
+          {roadmap.explanation && <p className="lead">{roadmap.explanation}</p>}
           <RoadmapTimeline
             key={roadmap.publicId}
             roadmap={roadmap}

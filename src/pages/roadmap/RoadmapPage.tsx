@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react";
 
 import { Link } from "react-router-dom";
 
-import PageHead from "../../components/PageHead";
+import Icon from "../../components/Icon";
+import HeadHills from "../../components/layout/HeadHills";
 import { SkeletonRows } from "../../components/Skeleton";
 import { useLearningProfile } from "../../contexts/useLearningProfile";
 import { useToast } from "../../contexts/useToast";
@@ -227,21 +228,26 @@ const RoadmapPage = () => {
   );
 
   return (
-    <div className="page rm-page">
-      <PageHead
-        eyebrow="Lộ trình"
-        title="Lộ trình học"
-        lead={
-          roadmap
-            ? "Mỗi tuần là một chặng. Tick từng mục khi bạn học xong để PathWise theo kịp tiến độ của bạn."
-            : undefined
-        }
-        actions={
-          <Link to={ROUTES.roadmapHistory} className="btn btn-secondary">
-            Lịch sử lộ trình
-          </Link>
-        }
-      />
+    <div className="page page-wide rm-page rp-page">
+      <header className="rd-head">
+        <HeadHills />
+        <span className="rd-head-icon" aria-hidden="true">
+          <Icon name="route" />
+        </span>
+        <div className="rd-head-text">
+          <p className="eyebrow">Lộ trình</p>
+          <h1 id="page-title" tabIndex={-1}>
+            Lộ trình học
+          </h1>
+          <p className="lead">
+            {roadmap?.explanation ??
+              "Mỗi tuần là một chặng. Tick từng mục khi học xong để PathWise theo kịp tiến độ của bạn."}
+          </p>
+        </div>
+        <Link to={ROUTES.roadmapHistory} className="btn btn-secondary">
+          Lịch sử lộ trình
+        </Link>
+      </header>
 
       {load.status === "loading" && !data && (
         <SkeletonRows rows={4} label="Đang tải lộ trình" />

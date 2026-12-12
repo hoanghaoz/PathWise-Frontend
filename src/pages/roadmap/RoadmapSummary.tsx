@@ -1,7 +1,6 @@
 import type { Ref } from "react";
 
 import Icon from "../../components/Icon";
-import { CompanionNote } from "../../components/journey/CompanionNote";
 import { Skeleton } from "../../components/Skeleton";
 import { cx } from "../../shared/cx";
 import type {
@@ -32,7 +31,10 @@ const weekText = (progress: RoadmapProgress) =>
     ? `Đã qua tuần cuối (${progress.totalWeeks} tuần)`
     : `Tuần ${progress.currentWeek}/${progress.totalWeeks}`;
 
-/** Header of the roadmap: overall progress, the plan's story, regenerate. */
+/**
+ * The strip under the heading: one figure (share of the plan done), the bar,
+ * the facts in one line, and regenerate with today's quota.
+ */
 export function RoadmapSummary({
   roadmap,
   progress,
@@ -66,10 +68,7 @@ export function RoadmapSummary({
   const basis = basisText(roadmap.deadline, roadmap.hoursPerWeek);
 
   return (
-    <section
-      className="card card-pad rm-summary"
-      aria-labelledby="rm-summary-title"
-    >
+    <section className="rp-strip" aria-labelledby="rm-summary-title">
       <h2
         id="rm-summary-title"
         className="sr-only"
@@ -80,22 +79,21 @@ export function RoadmapSummary({
       </h2>
 
       {progress ? (
-        <div className="rm-overview">
-          <div className="rm-figure">
-            <p className="figure-xl">
-              <span className="num">
-                {percent}
-                <small>%</small>
+        <div className="rp-progress">
+          <p className="rp-figure">
+            <span className="num">{percent}</span>
+            <span className="rp-figure-unit">%</span>
+          </p>
+          <div className="rp-progress-main">
+            <p className="rp-progress-head">
+              <span>
+                Đã học {formatMinutes(progress.doneMinutes)} trên{" "}
+                {formatMinutes(progress.totalMinutes)}
               </span>
+              <StatusChip progress={progress} />
             </p>
-            <p className="small muted">
-              đã học {formatMinutes(progress.doneMinutes)} trên{" "}
-              {formatMinutes(progress.totalMinutes)}
-            </p>
-          </div>
-          <div className="rm-overview-main">
             <div
-              className="progress"
+              className="rp-bar"
               role="progressbar"
               aria-label="Tiến độ cả lộ trình"
               aria-valuemin={0}
@@ -105,21 +103,18 @@ export function RoadmapSummary({
             >
               <span style={{ width: `${percent}%` }} />
             </div>
-            <ul className="rm-facts list-reset">
-              <li>
-                <StatusChip progress={progress} />
-              </li>
+            <ul className="rp-facts list-reset">
               <li>
                 Xong {progress.skillsCompleted}/{progress.skillsTotal} kỹ năng
               </li>
               <li>{weekText(progress)}</li>
               <li>Tạo ngày {formatDate(roadmap.generatedAt)}</li>
             </ul>
-            {basis && <p className="small muted">{basis}</p>}
+            {basis && <p className="rp-basis">{basis}</p>}
           </div>
         </div>
       ) : progressFailed ? (
-        <div className="rm-overview-failed">
+        <div className="rp-progress-failed">
           <p className="muted">Chưa tải được tiến độ lộ trình.</p>
           <button
             type="button"
@@ -130,22 +125,20 @@ export function RoadmapSummary({
           </button>
         </div>
       ) : (
-        <div className="od-stack" role="status" aria-label="Đang tải tiến độ">
-          <Skeleton width="8rem" height="2.5rem" />
-          <Skeleton height="0.5rem" />
+        <div
+          className="rp-progress"
+          role="status"
+          aria-label="Đang tải tiến độ"
+        >
+          <Skeleton width="6rem" height="3.5rem" />
+          <Skeleton height="0.625rem" />
         </div>
       )}
       <p className="sr-only" role="status">
         {announcement}
       </p>
 
-      {roadmap.explanation && (
-        <CompanionNote className="rm-explain">
-          <p>{roadmap.explanation}</p>
-        </CompanionNote>
-      )}
-
-      <div className="rm-regen">
+      <div className="rp-regen">
         <GenerateButton
           label="Tạo lại lộ trình"
           generating={generating}

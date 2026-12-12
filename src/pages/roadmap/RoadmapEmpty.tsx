@@ -15,7 +15,7 @@ export function RoadmapEmpty({
 }) {
   const noQuota = quota.remaining <= 0;
   return (
-    <section className="card empty rm-empty" aria-labelledby="rm-empty-title">
+    <section className="rp-empty" aria-labelledby="rm-empty-title">
       <CompanionNote>
         Mỗi tuần chỉ là một chặng nhỏ. Khi bạn sẵn sàng, mình xếp đường đi cho
         bạn nhé.
