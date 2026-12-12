@@ -13,6 +13,7 @@ export const ROUTES = {
   roadmapHistory: "/roadmap/history",
   roadmapHistoryDetail: "/roadmap/history/:publicId",
   progress: "/progress",
+  practice: "/practice/:skillSlug",
   result: "/result",
   profile: "/profile",
   // Admin app
@@ -30,3 +31,19 @@ export const homePathFor = (role: UserRole): string =>
 /** Read-only view of one past roadmap. */
 export const roadmapHistoryPath = (publicId: string): string =>
   `${ROUTES.roadmapHistory}/${encodeURIComponent(publicId)}`;
+
+/**
+ * Practice screen of one skill. `itemId` is the roadmap item it was opened
+ * from (a pass then ticks it); `exerciseId` preselects an exercise.
+ */
+export const practicePath = (
+  skillSlug: string,
+  itemId?: string,
+  exerciseId?: string,
+): string => {
+  const query = new URLSearchParams();
+  if (itemId) query.set("item", itemId);
+  if (exerciseId) query.set("exercise", exerciseId);
+  const search = query.toString();
+  return `/practice/${encodeURIComponent(skillSlug)}${search ? `?${search}` : ""}`;
+};
