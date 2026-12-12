@@ -9,6 +9,7 @@
 @import "./styles/od-layout.css";
 @import "./styles/pathwise.css";
 @import "./styles/pathwise-polish.css";
+@import "./styles/theme-forest.css";
 
 /*
  * Design tokens exposed to Tailwind utilities (bg-background, text-primary…),
@@ -17,24 +18,22 @@
  * for small one-off layout tweaks.
  */
 @theme {
-  --color-background: #ffffff;
-  --color-foreground: #13223f;
-  --color-muted: #46546a;
-  --color-subtle: #5b6a7f;
-  --color-border: #dde3ea;
-  --color-primary: #13223f;
-  --color-primary-foreground: #ffffff;
-  --color-primary-soft: #e8f7f0;
-  --color-accent: #5fcf9b;
-  --color-accent-strong: #1e9a6b;
-  --color-success: #15803d;
-  --color-warning: #b45309;
-  --color-danger: #b91c1c;
+  --color-background: #f6f4ef;
+  --color-foreground: #1b2e24;
+  --color-muted: #47544c;
+  --color-subtle: #5a675f;
+  --color-border: #dcd7ca;
+  --color-primary: #1b2e24;
+  --color-primary-foreground: #f6f4ef;
+  --color-primary-soft: #e4e8dc;
+  --color-accent: #cdd6c6;
+  --color-accent-strong: #8b6f56;
+  --color-success: #2e6b4a;
+  --color-warning: #8b6f56;
+  --color-danger: #b3261e;
 
-  --font-sans:
-    "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono:
-    "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --font-sans: "Mona Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
 
   --radius-sm: 4px;
   --radius-md: 4px;

@@ -1,12 +1,11 @@
 /*
  * Landing page (src/pages/landing). Everything is scoped under `.pwl`, so none
- * of it reaches the app screens: the landing has its own palette (warm beige,
- * forest green, earth brown) and type (Mona Sans), apart from the app's navy
- * and mint design system. Motion sits inside prefers-reduced-motion:
+ * of it reaches the app screens. Its palette (warm beige, forest green, earth
+ * brown) and type (Mona Sans) are the ones theme-forest.css gives the app; they
+ * are repeated here as --pwl-* so the page does not depend on the app's tokens.
+ * The font link is in index.html. Motion sits inside prefers-reduced-motion:
  * no-preference; without it every picture shows its finished state.
  */
-@import url("https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,400..600&family=Geist+Mono:wght@400..500&display=swap");
-
 .pwl {
   --pwl-bg: #f6f4ef;
   --pwl-paper: #fbfaf6;
