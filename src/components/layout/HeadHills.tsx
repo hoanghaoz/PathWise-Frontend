@@ -27,14 +27,14 @@ const HeadHills = () => (
     focusable="false"
   >
     <path
-      fill="#e4e8dc"
+      className="hh-1"
       d="M0 120C80 96 150 64 230 60C300 57 340 92 410 88C480 84 520 30 600 26C670 23 710 60 760 66V140H0Z"
     />
     <path
-      fill="#d6dccd"
+      className="hh-2"
       d="M200 140C260 118 320 96 390 100C450 104 480 124 540 116C600 108 640 82 700 84C730 85 750 92 760 96V140Z"
     />
-    <path fill="#c5cebf" d={PINES.map(pine).join("")} />
+    <path className="hh-3" d={PINES.map(pine).join("")} />
   </svg>
 );
 

@@ -5,6 +5,7 @@ import FormAlert from "../../components/form/FormAlert";
 import SubmitButton from "../../components/form/SubmitButton";
 import Brand from "../../components/Brand";
 import SkipLink from "../../components/layout/SkipLink";
+import ThemeScope from "../../components/layout/ThemeScope";
 import PageHead from "../../components/PageHead";
 import { SkeletonRows } from "../../components/Skeleton";
 import ProfileFields from "../../components/profile/ProfileFields";
@@ -103,6 +104,7 @@ const OnboardingPage = () => {
   return (
     <>
       <SkipLink />
+      <ThemeScope />
       <div className="auth-wrap">
         <header className="focus-bar">
           <Brand to={ROUTES.onboarding} />

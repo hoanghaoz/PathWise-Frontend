@@ -90,13 +90,207 @@
     aspect-ratio: 4 / 3;
   }
 }
+/* The scene's colours; the dark theme redefines them (theme-dark.css). */
+.dsh-foot {
+  --ls-sky0: #fbfaf6;
+  --ls-sky1: #eef0e8;
+  --ls-sky2: #e4e8dc;
+  --ls-fog: #fbfaf6;
+  --ls-h1: #d6dccd;
+  --ls-h2: #bcc7b5;
+  --ls-h3: #a3b39d;
+  --ls-h4: #8ea488;
+  --ls-road0: #e9e4d6;
+  --ls-road1: #f6f3ea;
+  --ls-t-far: #9fae98;
+  --ls-t-mid: #6f8a6c;
+  --ls-t-near: #2e5a42;
+  --ls-t-front: #3f6b50;
+  --ls-floor: #24402f;
+}
+.dsh-land .ls-sky0 {
+  stop-color: var(--ls-sky0);
+  stop-opacity: 0;
+}
+.dsh-land .ls-sky1 {
+  stop-color: var(--ls-sky1);
+}
+.dsh-land .ls-sky2 {
+  stop-color: var(--ls-sky2);
+}
+.dsh-land .ls-fog0 {
+  stop-color: var(--ls-fog);
+  stop-opacity: 0;
+}
+.dsh-land .ls-fog1 {
+  stop-color: var(--ls-fog);
+  stop-opacity: 0.85;
+}
+.dsh-land .ls-road0 {
+  stop-color: var(--ls-road0);
+}
+.dsh-land .ls-road1 {
+  stop-color: var(--ls-road1);
+}
+.dsh-land .ls-h1 {
+  fill: var(--ls-h1);
+}
+.dsh-land .ls-h2 {
+  fill: var(--ls-h2);
+}
+.dsh-land .ls-h3 {
+  fill: var(--ls-h3);
+}
+.dsh-land .ls-h4 {
+  fill: var(--ls-h4);
+}
+.dsh-land .ls-t-far {
+  fill: var(--ls-t-far);
+}
+.dsh-land .ls-t-mid {
+  fill: var(--ls-t-mid);
+}
+.dsh-land .ls-t-near {
+  fill: var(--ls-t-near);
+}
+.dsh-land .ls-t-front {
+  fill: var(--ls-t-front);
+}
+.dsh-land .ls-floor {
+  fill: var(--ls-floor);
+}
+
+/* The sun: a golden disc, a soft halo, a wide glow and rays that spread out. */
+.dsh-land .ls-body {
+  cursor: pointer;
+  outline: none;
+}
+.dsh-land .ls-hit {
+  fill: transparent;
+}
+.dsh-land .ls-glow-in {
+  stop-color: #ffe9a0;
+  stop-opacity: 0.95;
+}
+.dsh-land .ls-glow-mid {
+  stop-color: #ffd36b;
+  stop-opacity: 0.38;
+}
+.dsh-land .ls-glow-out {
+  stop-color: #ffd36b;
+  stop-opacity: 0;
+}
+.dsh-land .ls-ray {
+  fill: none;
+  stroke: #f6c24a;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  opacity: 0.9;
+}
+.dsh-land .ls-sun-halo {
+  fill: #ffe39a;
+  opacity: 0.75;
+}
+.dsh-land .ls-sun-core {
+  fill: #f8c93f;
+}
+.dsh-land .ls-moon-glow {
+  stroke: none;
+}
+.dsh-land .ls-mglow-in {
+  stop-color: #cfe0d6;
+  stop-opacity: 0.5;
+}
+.dsh-land .ls-mglow-out {
+  stop-color: #cfe0d6;
+  stop-opacity: 0;
+}
+.dsh-land .ls-moon-disc {
+  fill: #eef2e6;
+}
+.dsh-land .ls-stars circle {
+  fill: #f3f6ee;
+  opacity: 0;
+}
+.dsh-land .ls-sun,
+.dsh-land .ls-moon {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    opacity 0.5s ease,
+    transform 0.6s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+.dsh-land .ls-moon {
+  opacity: 0;
+  transform: translateY(26px);
+}
+.dsh-land[data-theme="dark"] .ls-sun {
+  opacity: 0;
+  transform: translateY(26px) scale(0.8);
+}
+.dsh-land[data-theme="dark"] .ls-moon {
+  opacity: 1;
+  transform: none;
+}
+.dsh-land[data-theme="dark"] .ls-stars circle {
+  opacity: 0.9;
+}
+.dsh-land .ls-stars circle {
+  transition: opacity 0.8s ease 0.15s;
+}
+.dsh-land .ls-body:focus-visible .ls-sun-core,
+.dsh-land .ls-body:focus-visible .ls-moon-disc {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+@media (hover: hover) {
+  .dsh-land .ls-body:hover .ls-rays {
+    opacity: 1;
+  }
+  .dsh-land .ls-body:hover .ls-sun-glow {
+    transform: scale(1.12);
+  }
+}
+.dsh-land .ls-sun-glow {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.4s ease;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dsh-land .ls-rays {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation:
+      ls-spin 60s linear infinite,
+      ls-pulse 4.5s ease-in-out infinite;
+  }
+  .dsh-land .ls-stars circle {
+    animation: ls-twinkle 3.4s ease-in-out infinite;
+  }
+}
+@keyframes ls-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes ls-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+@keyframes ls-twinkle {
+  50% {
+    opacity: 0.35;
+  }
+}
+
 /* Below the hills: the dark forest floor, light text on it. */
 .dsh-cheer {
   display: grid;
   gap: 2px;
   margin: -1px 0 0;
   padding: var(--s-8) var(--s-24) var(--s-16);
-  background: #24402f;
+  background: var(--ls-floor, #24402f);
   color: #fbfaf6;
   font-size: var(--fs-14);
 }
@@ -118,7 +312,7 @@
   gap: var(--s-12);
   margin-top: -1px;
   padding: var(--s-16) var(--s-24) var(--s-20, 20px);
-  background: #24402f;
+  background: var(--ls-floor, #24402f);
   border-top: 1px solid rgba(251, 250, 246, 0.14);
   color: #fbfaf6;
 }
@@ -306,7 +500,7 @@
 }
 .xg-mark.m-MASTERED path {
   fill: none;
-  stroke: #fff;
+  stroke: var(--bg);
   stroke-width: 2.2;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -455,6 +649,15 @@
   align-items: center;
   gap: var(--s-20, 20px);
   padding: var(--s-8) 0;
+}
+.head-hills .hh-1 {
+  fill: var(--hh-1, #e4e8dc);
+}
+.head-hills .hh-2 {
+  fill: var(--hh-2, #d6dccd);
+}
+.head-hills .hh-3 {
+  fill: var(--hh-3, #c5cebf);
 }
 /* Faint hills behind the heading, fading out towards the title. */
 .head-hills {
@@ -1380,5 +1583,19 @@ a.rp-res-row:focus-visible {
   .rp-item {
     grid-template-columns: 32px minmax(0, 1fr);
     gap: var(--s-12);
+  }
+}
+
+/* The switch between light and dark: colours ease instead of snapping. */
+@media (prefers-reduced-motion: no-preference) {
+  html.theme-fade *,
+  html.theme-fade *::before,
+  html.theme-fade *::after {
+    transition:
+      background-color 0.4s ease,
+      color 0.4s ease,
+      border-color 0.4s ease,
+      fill 0.4s ease,
+      stroke 0.4s ease !important;
   }
 }

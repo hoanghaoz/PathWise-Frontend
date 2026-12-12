@@ -1,0 +1,159 @@
+/*
+ * Dark look of the logged-in app (forest at night). Applied by ThemeScope as
+ * <html data-theme="dark">; the landing and sign-in pages never get it. Loaded
+ * after theme-forest.css: it re-declares the same tokens, then fixes the few
+ * colours the other files write as literals.
+ *
+ *   night   #0f1713  ground          sage   #d9e7d2  primary (light on dark)
+ *   forest  #16211b  surfaces        brown  #c8a583  partly-mastered
+ */
+html[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #0f1713;
+  --surface: #16211b;
+  --surface-alt: #1d2a23;
+  --border: #2b3b32;
+  --border-strong: #46594d;
+  --ink: #e8ece3;
+  --ink-muted: #b0bab1;
+  --ink-subtle: #93a096;
+
+  --primary: #d9e7d2;
+  --primary-hover: #eef6e8;
+  --primary-ink: #11201a;
+  --primary-soft: #22322a;
+  --info-soft: #22322a;
+  --accent: #2c4236;
+  --accent-strong: #c8a583;
+  --accent-ink: #9ed3b2;
+  --brand-navy: #d9e7d2;
+  --brand-mint: #2c4236;
+  --brand-slate: #93a096;
+  --brand-tan: #c8a583;
+  --mint-wash: #18241e;
+  --bear-tan: #c8a583;
+
+  --mastered: #6fcf9a;
+  --mastered-soft: #1b3a29;
+  --partial: #d3a97f;
+  --partial-soft: #3a2e22;
+  --not: #aab5ab;
+  --not-node: #7f8d83;
+  --not-soft: #222d27;
+  --danger: #f08a80;
+  --danger-soft: #3d201d;
+
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4), 0 2px 6px rgba(0, 0, 0, 0.3);
+  --shadow-2:
+    0 2px 4px rgba(0, 0, 0, 0.35), 0 14px 32px -6px rgba(0, 0, 0, 0.6);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.6);
+  --ring: 0 0 0 3px rgba(217, 231, 210, 0.3);
+  --press-fx: rgba(217, 231, 210, 0.12);
+}
+
+/* ---------- Text and fills the base files write as literals ---------- */
+html[data-theme="dark"] .chip-mastered {
+  color: #9fe0bb;
+}
+html[data-theme="dark"] .chip-partial {
+  color: #e3c3a0;
+}
+html[data-theme="dark"] .chip-not {
+  color: #c4cdc5;
+}
+html[data-theme="dark"] .chip-info {
+  color: #b5dcc4;
+}
+html[data-theme="dark"] .chip-danger {
+  color: #f6b0a8;
+}
+html[data-theme="dark"] .alert-warn,
+html[data-theme="dark"] .notice-warn {
+  color: #e8cdb0;
+}
+html[data-theme="dark"] .alert-ok {
+  color: #a8e2c0;
+}
+html[data-theme="dark"] .btn-danger {
+  border-color: #6b3a35;
+}
+html[data-theme="dark"] .table .row-error td {
+  background: #3a211f;
+}
+html[data-theme="dark"] .g-edge.dim {
+  stroke: #2b3b32;
+}
+html[data-theme="dark"] .modal-backdrop {
+  background: rgba(4, 8, 6, 0.68);
+}
+html[data-theme="dark"] .sticky-bar {
+  background: rgba(15, 23, 19, 0.94);
+  box-shadow: 0 -8px 20px -14px rgba(0, 0, 0, 0.7);
+}
+@supports (backdrop-filter: blur(8px)) {
+  html[data-theme="dark"] .sticky-bar {
+    background: rgba(15, 23, 19, 0.82);
+  }
+}
+html[data-theme="dark"] .topnav,
+html[data-theme="dark"] .focus-bar {
+  background: rgba(15, 23, 19, 0.96);
+}
+
+/* White text that sat on the (dark) primary colour now sits on a light one. */
+html[data-theme="dark"] .avatar,
+html[data-theme="dark"] .opt:has(input:checked) .key,
+html[data-theme="dark"] .week.is-current .week-num,
+html[data-theme="dark"] .steps-rail .step-n,
+html[data-theme="dark"] .dir-card[aria-pressed="true"] .dir-check,
+html[data-theme="dark"] .ob-n {
+  color: var(--primary-ink);
+}
+html[data-theme="dark"] .toast {
+  color: var(--ink);
+  background: var(--surface-alt);
+  border: 1px solid var(--border-strong);
+}
+
+/* ---------- Dashboard pieces ---------- */
+html[data-theme="dark"] .dsh-foot {
+  --ls-sky0: #16231e;
+  --ls-sky1: #17261f;
+  --ls-sky2: #1d2e26;
+  --ls-fog: #1b2c24;
+  --ls-h1: #26392f;
+  --ls-h2: #1e3027;
+  --ls-h3: #19291f;
+  --ls-h4: #172820;
+  --ls-road0: #364a3e;
+  --ls-road1: #58705f;
+  --ls-t-far: #2c4035;
+  --ls-t-mid: #1c2f25;
+  --ls-t-near: #0b1510;
+  --ls-t-front: #101d16;
+  --ls-floor: #0a110d;
+}
+html[data-theme="dark"] .dsh-side {
+  background: var(--surface);
+}
+html[data-theme="dark"] .head-hills {
+  --hh-1: #1a2820;
+  --hh-2: #213329;
+  --hh-3: #2a3f33;
+}
+html[data-theme="dark"] .rp-state.is-done {
+  color: #9fe0bb;
+}
+html[data-theme="dark"] .rp-state.is-late,
+html[data-theme="dark"] .rp-stop.is-late .rp-node {
+  color: #e3c3a0;
+}
+html[data-theme="dark"] .rp-stop.is-now .rp-node {
+  color: var(--ink);
+}
+html[data-theme="dark"] .rd-hint {
+  background: var(--surface-alt);
+  color: var(--ink);
+  border: 1px solid var(--border-strong);
+}

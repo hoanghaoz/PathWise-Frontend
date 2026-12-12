@@ -11,6 +11,7 @@
 @import "./styles/pathwise-polish.css";
 @import "./styles/dashboard.css";
 @import "./styles/theme-forest.css";
+@import "./styles/theme-dark.css";
 
 /*
  * Design tokens exposed to Tailwind utilities (bg-background, text-primary…),

@@ -2,6 +2,7 @@ import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 
 import { useAuth } from "../../contexts/useAuth";
 import { useToast } from "../../contexts/useToast";
+import { useTheme } from "../../hooks/useTheme";
 import { cx } from "../../shared/cx";
 import { ROUTES, homePathFor } from "../../shared/routes";
 import Brand from "../Brand";
@@ -9,6 +10,7 @@ import Icon from "../Icon";
 import type { IconName } from "../Icon";
 import SideLandscape from "./SideLandscape";
 import SkipLink from "./SkipLink";
+import ThemeScope from "./ThemeScope";
 
 interface NavItem {
   to: string;
@@ -41,6 +43,7 @@ const AppShell = () => {
   const { showToast } = useToast();
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const [theme, toggleTheme] = useTheme();
 
   if (!user) return null; // RequireAuth renders this only with a user
   const admin = user.role === "ADMIN";
@@ -80,6 +83,7 @@ const AppShell = () => {
   return (
     <>
       <SkipLink />
+      <ThemeScope />
       <div className={cx("dsh", admin && "dsh-admin")}>
         <aside className="dsh-side">
           <Brand to={homePathFor(user.role)} admin={admin} />
@@ -87,7 +91,7 @@ const AppShell = () => {
             {links("dsh-link")}
           </nav>
           <div className="dsh-foot">
-            <SideLandscape />
+            <SideLandscape theme={theme} onToggle={toggleTheme} />
             {!admin && (
               <p className="dsh-cheer">
                 <strong>Cố lên nhé!</strong>
@@ -110,6 +114,19 @@ const AppShell = () => {
             <div className="dsh-mobile-bar">
               <Brand to={homePathFor(user.role)} admin={admin} />
               <span className="dsh-mobile-user">
+                <button
+                  type="button"
+                  className="icon-btn"
+                  onClick={toggleTheme}
+                  aria-pressed={theme === "dark"}
+                  aria-label={
+                    theme === "dark"
+                      ? "Chuyển sang chế độ sáng"
+                      : "Chuyển sang chế độ tối"
+                  }
+                >
+                  <Icon name={theme === "dark" ? "sun" : "moon"} />
+                </button>
                 {avatar}
                 {logoutButton}
               </span>
