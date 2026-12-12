@@ -41,7 +41,7 @@ Provider order in `src/App.tsx`: `BrowserRouter` → `ToastProvider` → `AuthPr
 
 ### Styling (non-obvious)
 
-- UI is built with the design system's own classes (`.btn`, `.field`, `.card`, `.page`, `.od-stack`…) from `src/styles/pathwise.css` (verbatim copy of the design's CSS — don't hand-edit) and `od-layout.css`. Tailwind v4 is loaded **without preflight** (`index.css`) and is only for small one-off tweaks; its `@theme` tokens mirror the CSS variables (Design Spec 2.1: navy `#13223F` primary, mint accent).
-- Restyle only in `src/styles/pathwise-polish.css` (loaded after `pathwise.css`, which stays verbatim). Motion must sit inside `prefers-reduced-motion: no-preference`.
+- UI is built with the design system's own classes (`.btn`, `.field`, `.card`, `.page`, `.od-stack`…) from `src/styles/pathwise.css` (verbatim copy of the design's CSS — don't hand-edit) and `od-layout.css`. Tailwind v4 is loaded **without preflight** (`index.css`) and is only for small one-off tweaks; its `@theme` tokens mirror the CSS variables. The effective palette is the **Forest theme** in `src/styles/theme-forest.css` (loaded last: beige ground, forest green `#1B2E24` primary, earth-brown accent, Mona Sans); the navy/mint of Design Spec 2.1 in `pathwise.css` is superseded, so change colours there, not in `pathwise.css`. The landing page (`src/pages/landing`, `styles/landing.css`) is scoped under `.pwl` with its own matching tokens.
+- Restyle only in `src/styles/pathwise-polish.css` or `src/styles/theme-forest.css` (both loaded after `pathwise.css`, which stays verbatim; the theme file is last, so its tokens win). Motion must sit inside `prefers-reduced-motion: no-preference`.
 - Don't write ``className={`a${cond ? " b" : ""}`}`` — `prettier-plugin-tailwindcss` strips the space and glues classes together. Use `cx("a", cond && "b")` from `shared/cx.ts`.
-- Mint `#5FCF9B` must not be used as text color on white (contrast 1.93).
+- Earth brown `#8B6F56` is 4.2:1 on the beige ground: not for small text (use `--accent-ink` or `--ink`).
