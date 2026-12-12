@@ -65,6 +65,21 @@ export interface Roadmap {
   weeks: Week[];
 }
 
+/** One row of GET /roadmap: newest first, ACTIVE and ARCHIVED together, max 50. */
+export interface RoadmapHistoryEntry {
+  publicId: string;
+  status: RoadmapStatus;
+  /** ISO timestamp. */
+  generatedAt: string;
+  /** 'YYYY-MM-DD', null if the snapshot has none. */
+  deadline: string | null;
+  /** null if the snapshot has none. */
+  hoursPerWeek: number | null;
+  totalWeeks: number;
+  /** Integer 0-100: DONE minutes over planned minutes. */
+  percent: number;
+}
+
 export interface WeekProgress {
   weekNumber: number;
   percent: number;
