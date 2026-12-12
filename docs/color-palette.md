@@ -1,5 +1,25 @@
 # Bảng màu & quy ước — PathWise Frontend
 
+> **Cập nhật (theme Forest):** toàn bộ ứng dụng đã chuyển sang bảng màu của trang chủ mới: nền be, xanh rêu, nâu đất, font Mona Sans. **Giá trị có hiệu lực nằm trong `src/styles/theme-forest.css`** (nạp sau cùng, ghi đè token của `pathwise.css`). Các bảng bên dưới mô tả Design Spec 2.1 (navy/mint) và chỉ còn giá trị lịch sử; tên token giữ nguyên.
+>
+> | Token                                      | Trước (Spec 2.1)                | Nay (Forest)           |
+> | :----------------------------------------- | :------------------------------ | :--------------------- |
+> | `--bg`                                     | `#FFFFFF`                       | `#F6F4EF`              |
+> | `--surface` / `--surface-alt`              | `#FFFFFF` / `#F3F5F8`           | `#FBFAF6` / `#ECE8DF`  |
+> | `--ink` / `--primary`                      | `#13223F`                       | `#1B2E24`              |
+> | `--ink-muted` / `--ink-subtle`             | `#46546A` / `#5B6A7F`           | `#47544C` / `#5A675F`  |
+> | `--border` / `--border-strong`             | `#DDE3EA` / `#B7C1CD`           | `#DCD7CA` / `#B9B3A3`  |
+> | `--accent` (trang trí)                     | `#5FCF9B` mint                  | `#CDD6C6` sage         |
+> | `--accent-strong` (tiến độ, gạch chân tab) | `#1E9A6B`                       | `#8B6F56` nâu đất      |
+> | `--accent-ink` (chữ link)                  | `#0E6A4C`                       | `#2E5A42`              |
+> | `--mastered` / `--partial`                 | `#15803D` / `#B45309`           | `#2E6B4A` / `#8B6F56`  |
+> | `--r-control` / `--r-card`                 | `4px`                           | `8px` / `12px`         |
+> | `--font-sans` / `--font-mono`              | Be Vietnam Pro / JetBrains Mono | Mona Sans / Geist Mono |
+>
+> Hình con gấu: `src/assets/pathwise-logo.png` (đầu và hoodie, vuông, dùng cho logo `Brand` và `public/favicon.png`) và `src/assets/pathwise-mascot.png` (cả khung cảnh, dùng cho `Mascot` ở màn đăng nhập và lúc dựng lộ trình). Cả hai cắt từ cùng một ảnh gốc; khi đổi ảnh, làm lại cả hai.
+>
+> Chữ nâu `#8B6F56` trên nền be chỉ đạt 4.2:1: dùng cho khối màu, icon, thanh tiến độ, chữ lớn; chữ nhỏ dùng `--accent-ink` hoặc `--ink`. Muốn đổi màu cả ứng dụng, sửa token trong `theme-forest.css` (và các khối `@theme` trong `src/index.css`), không sửa `pathwise.css`.
+
 Rút từ bản thiết kế `Giao-diện-Pathwise` (`styles.css`). File đó gồm 3 lớp chồng nhau, lớp sau ghi đè lớp trước:
 
 | Lớp             | Nội dung                                                                                        |

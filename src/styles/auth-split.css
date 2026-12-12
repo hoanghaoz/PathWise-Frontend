@@ -1,0 +1,290 @@
+/*
+ * Split layout of the auth screens (components/layout/AuthLayout.tsx): a framed
+ * photo panel with the PathWise motto on the left, the form on the right, all
+ * on the desk photo. Scoped under the .as-* classes. Motion sits inside
+ * prefers-reduced-motion: no-preference.
+ */
+.as-shell {
+  --as-pad: clamp(12px, 2.2vw, 32px);
+  /* The page and the photo panel paint the very same background, fixed to the
+     viewport, so the panel is a window onto one continuous picture: the desk
+     goes on behind the white frame with no seam and no second copy.
+     AuthLayout sets --as-bg-size and --as-bg-pos so that the frame's left edge
+     falls in the gap between the pen cup and the clock of the photo. */
+  --as-bg-image:
+    linear-gradient(
+      to top,
+      rgba(14, 26, 20, 0.78) 0%,
+      rgba(14, 26, 20, 0.3) 38%,
+      rgba(14, 26, 20, 0.08) 65%,
+      rgba(14, 26, 20, 0.22) 100%
+    ),
+    url("../assets/auth-desk.webp");
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: var(--as-pad);
+  background-image: var(--as-bg-image);
+  background-size: var(--as-bg-size, 100% 100%, cover);
+  background-position: var(--as-bg-pos, 0 0, 22% 50%);
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+.as-frame {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  /* 1240px, wider on big screens so the photo never has to be zoomed to line up */
+  width: min(100%, max(1240px, calc(100vw - 460px)));
+  min-height: min(1000px, calc(100svh - 2 * var(--as-pad)));
+  padding: 8px;
+  border-radius: 36px;
+  background: var(--surface);
+  box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.55);
+}
+
+/* ---- the photo panel: the monitor of the desk, motto over a dark foot ---- */
+.as-visual {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 32px;
+  padding: 40px;
+  border-radius: 28px;
+  overflow: hidden;
+  color: #fff;
+  background-image: var(--as-bg-image);
+  background-size: var(--as-bg-size, 100% 100%, cover);
+  background-position: var(--as-bg-pos, 0 0, 22% 50%);
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+.as-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.as-eyebrow::after {
+  content: "";
+  flex: 0 0 140px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.7);
+}
+.as-motto__title {
+  max-width: 14em;
+  margin: 0;
+  font-size: clamp(32px, 3.2vw, 52px);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+}
+.as-motto__lead {
+  max-width: 34ch;
+  margin: 16px 0 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.84);
+}
+
+/* ---- the form panel ---- */
+.as-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 28px 48px 32px;
+}
+.as-panel:focus {
+  outline: none;
+}
+.as-top {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+}
+.as-top > :first-child {
+  justify-self: start;
+}
+.as-logo {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  text-decoration: none;
+}
+.as-logo img {
+  width: clamp(150px, 13vw, 200px);
+  height: auto;
+}
+.as-right {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.as-right .theme-toggle {
+  width: 40px;
+  height: 40px;
+}
+.as-home {
+  justify-self: end;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+.as-form {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 28px;
+  width: min(420px, 100%);
+  margin-inline: auto;
+  padding-block: 32px;
+}
+.as-head {
+  display: grid;
+  gap: 12px;
+  text-align: center;
+}
+.as-head h1 {
+  font-size: clamp(32px, 2.6vw, 44px);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+}
+.as-head h1:focus {
+  outline: none;
+}
+.as-head p {
+  margin-inline: auto;
+  max-width: 38ch;
+  font-size: 15px;
+  color: var(--ink-muted);
+}
+.as-form .field label {
+  font-size: 14px;
+  font-weight: 500;
+}
+.as-form .input {
+  height: 48px;
+  padding-inline: 16px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: color-mix(in oklab, var(--ink) 5%, var(--surface));
+}
+.as-form .input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+.as-form .input:focus {
+  border-color: var(--primary);
+  background: var(--surface);
+}
+.as-form .btn-primary {
+  height: 48px;
+  border-radius: 12px;
+  font-size: 15px;
+}
+.as-form p.small {
+  display: flex;
+  justify-content: flex-end;
+}
+.as-foot {
+  min-height: 24px;
+  text-align: center;
+  font-size: 15px;
+  color: var(--ink-muted);
+}
+.as-foot p {
+  margin: 0;
+}
+.as-foot a {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* password field with its show/hide button (components/form/FormField.tsx) */
+.pw-wrap {
+  position: relative;
+}
+.pw-wrap .input {
+  padding-right: 48px;
+}
+.pw-toggle {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink-subtle);
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+.pw-toggle:hover {
+  color: var(--ink);
+}
+.pw-toggle svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (max-width: 899px) {
+  .as-frame {
+    grid-template-columns: minmax(0, 1fr);
+    width: min(520px, 100%);
+    min-height: 0;
+    padding: 0;
+    border-radius: 28px;
+  }
+  .as-visual {
+    display: none;
+  }
+  .as-panel {
+    padding: 20px 20px 28px;
+  }
+  .as-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .as-top > span {
+    display: none;
+  }
+  .as-logo {
+    justify-items: start;
+  }
+  .as-logo img {
+    width: 120px;
+  }
+  .as-form {
+    gap: 24px;
+    padding-block: 24px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .as-form .input {
+    transition:
+      background-color 0.15s,
+      border-color 0.15s;
+  }
+  .pw-toggle {
+    transition: color 0.15s;
+  }
+}

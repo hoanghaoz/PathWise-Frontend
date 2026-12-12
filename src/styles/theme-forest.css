@@ -1,0 +1,201 @@
+/*
+ * Forest theme: the landing page's look (warm beige, forest green, earth brown,
+ * Mona Sans) for the whole app. Loaded last, after pathwise.css (kept verbatim)
+ * and pathwise-polish.css, so it only has to re-declare the design tokens and
+ * the few colours those files write as literals. The brand navy/mint of
+ * Design Spec 2.1 is replaced; the landing page (landing.css) has its own,
+ * matching tokens.
+ *
+ *   forest  #1b2e24  ink, primary button, the mascot's "Wise"
+ *   beige   #f6f4ef  page ground
+ *   brown   #8b6f56  partly-mastered state, progress, tab underline
+ *   sage    #cdd6c6  decorative ground
+ */
+:root {
+  --bg: #f6f4ef;
+  --surface: #fbfaf6;
+  --surface-alt: #ece8df;
+  --border: #dcd7ca;
+  --border-strong: #b9b3a3;
+  --ink: #1b2e24;
+  --ink-muted: #47544c;
+  --ink-subtle: #5a675f;
+
+  --primary: #1b2e24;
+  --primary-hover: #12201a;
+  --primary-ink: #f6f4ef;
+  --primary-soft: #e4e8dc;
+  --info-soft: #e4e8dc;
+  --accent: #cdd6c6;
+  --accent-strong: #8b6f56;
+  --accent-ink: #2e5a42;
+  --brand-navy: #1b2e24;
+  --brand-mint: #cdd6c6;
+  --brand-slate: #4e5d52;
+  --brand-tan: #8b6f56;
+  --mint-wash: #eceee4;
+  --bear-tan: #8b6f56;
+
+  /* learning states: mastered is green, partly mastered the earth brown */
+  --mastered: #2e6b4a;
+  --mastered-soft: #dfeadd;
+  --partial: #8b6f56;
+  --partial-soft: #efe3d4;
+  --not: #5a675f;
+  --not-node: #6e7b72;
+  --not-soft: #e9e6dc;
+  --danger: #b3261e;
+  --danger-soft: #f8e4df;
+
+  --font-sans: "Mona Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  /* the landing's soft corners instead of the flat 4px of Design Spec 2.0 */
+  --r-control: 8px;
+  --r-card: 12px;
+  --r-panel: 12px;
+
+  --shadow-1:
+    0 1px 2px rgba(27, 46, 36, 0.07), 0 2px 6px rgba(27, 46, 36, 0.05);
+  --shadow-2:
+    0 2px 4px rgba(27, 46, 36, 0.05), 0 14px 32px -6px rgba(27, 46, 36, 0.16);
+  --shadow-lg: 0 12px 32px rgba(27, 46, 36, 0.2);
+  --ring: 0 0 0 3px rgba(27, 46, 36, 0.2);
+  --press-fx: rgba(27, 46, 36, 0.1);
+}
+
+/* ---------- Type: display weights are light and tight, as on the landing ---------- */
+h1,
+h2 {
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+h3 {
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.page-head h1 {
+  letter-spacing: -0.035em;
+}
+
+/* ---------- Colours the base files write as literals ---------- */
+a {
+  color: var(--accent-ink);
+}
+.nav-link[aria-current="page"] {
+  color: var(--primary);
+}
+.btn-danger {
+  border-color: #e3b9b0;
+}
+.chip-mastered {
+  color: #1d4a31;
+}
+.chip-partial {
+  color: #6e5440;
+}
+.chip-not {
+  color: #3f4b44;
+}
+.chip-info {
+  color: #2b4a3a;
+}
+.chip-danger {
+  color: #8f1a1a;
+}
+.alert-warn,
+.notice-warn {
+  color: #5e4633;
+}
+.alert-ok {
+  color: #1d4a31;
+}
+.input:focus,
+.select:focus,
+.textarea:focus {
+  border-color: var(--primary);
+  box-shadow: var(--ring);
+}
+.graph-wrap {
+  background:
+    radial-gradient(
+        circle,
+        color-mix(in oklab, var(--ink) 16%, transparent) 1px,
+        transparent 1.2px
+      )
+      0 0 / 20px 20px,
+    var(--surface);
+}
+.g-edge.dim {
+  stroke: #e2ddd0;
+}
+.item.is-done,
+.table th {
+  background: var(--surface);
+}
+.table .row-error td {
+  background: #fbeeea;
+}
+.wm-path {
+  color: var(--accent-ink);
+}
+.empty-tile {
+  background: var(--mint-wash);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.topnav,
+.focus-bar {
+  background: rgba(246, 244, 239, 0.96);
+}
+@supports (backdrop-filter: blur(8px)) {
+  .topnav {
+    background: rgba(246, 244, 239, 0.86);
+  }
+}
+.modal-backdrop {
+  background: rgba(27, 46, 36, 0.45);
+}
+.sticky-bar {
+  background: rgba(246, 244, 239, 0.94);
+  box-shadow: 0 -8px 20px -14px rgba(27, 46, 36, 0.25);
+}
+@supports (backdrop-filter: blur(8px)) {
+  .sticky-bar {
+    background: rgba(246, 244, 239, 0.82);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton {
+    background: linear-gradient(
+      90deg,
+      var(--surface-alt) 0%,
+      var(--surface) 50%,
+      var(--surface-alt) 100%
+    );
+    background-size: 200% 100%;
+  }
+}
+
+/* ---------- The bear: a square logo (head and hoodie) and a wide mascot scene ---------- */
+.brand-mark {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+@media (min-width: 768px) {
+  .brand-mark {
+    width: 44px;
+    height: 44px;
+  }
+}
+.auth-mascot {
+  width: min(260px, 80%);
+}
+.gen-mascot {
+  width: 180px;
+}
+@media (min-width: 640px) {
+  .gen-mascot {
+    width: 220px;
+  }
+}

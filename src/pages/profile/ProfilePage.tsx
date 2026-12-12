@@ -20,15 +20,6 @@ import {
   required,
 } from "../../shared/validators";
 
-const ROLE_LABEL = { USER: "Người học", ADMIN: "Quản trị viên" } as const;
-
-const formatDate = (iso: string) =>
-  new Date(iso).toLocaleDateString("vi-VN", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-  });
-
 /**
  * Account section of the design's /profile screen: data from GET /auth/me
  * (kept in AuthProvider), POST /auth/change-password, and logout, plus the
@@ -86,7 +77,7 @@ const ProfilePage = () => {
 
   return (
     <div className="page page-narrow">
-      <PageHead eyebrow="Tài khoản" title="Hồ sơ" />
+      <PageHead title="Hồ sơ" />
       {user.role === "USER" && <LearningProfileSection />}
       <section className="card-raised card-pad" aria-labelledby="ac-h">
         <form className="form-stack" noValidate onSubmit={onSubmit}>
@@ -98,10 +89,6 @@ const ProfilePage = () => {
             <dd>{user.username}</dd>
             <dt>Email</dt>
             <dd>{user.email}</dd>
-            <dt>Vai trò</dt>
-            <dd>{ROLE_LABEL[user.role]}</dd>
-            <dt>Ngày tạo</dt>
-            <dd>{formatDate(user.createdAt)}</dd>
           </dl>
           <hr className="divider" />
           <h3 className="small strong">Đổi mật khẩu</h3>
@@ -130,10 +117,6 @@ const ProfilePage = () => {
               autoComplete="new-password"
             />
           </div>
-          <p className="help">
-            Sau khi đổi mật khẩu, các thiết bị khác đang đăng nhập sẽ bị đăng
-            xuất.
-          </p>
           <div
             className="od-cluster"
             style={{ justifyContent: "space-between" }}

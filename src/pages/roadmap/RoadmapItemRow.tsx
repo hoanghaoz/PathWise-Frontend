@@ -14,13 +14,13 @@ const isWebUrl = (url: string) => /^https?:\/\//i.test(url);
 function ResourceLink({ resource }: { resource: Resource }) {
   const body = (
     <>
-      <span className="chip chip-outline rm-lang">
+      <span className="rp-lang">
         <span aria-hidden="true">{resource.language}</span>
         <span className="sr-only">{LANGUAGE_NAME[resource.language]}</span>
       </span>
-      <span className="od-field">
-        <span className="res-title">{resource.title}</span>
-        <span className="res-slot">
+      <span className="rp-res-text">
+        <span className="rp-res-title">{resource.title}</span>
+        <span className="rp-res-meta">
           {TYPE_LABELS[resource.type]} · khoảng{" "}
           {formatMinutes(resource.estimatedMinutes)}
         </span>
@@ -28,17 +28,17 @@ function ResourceLink({ resource }: { resource: Resource }) {
     </>
   );
   if (!isWebUrl(resource.url)) {
-    return <div className="res">{body}</div>;
+    return <div className="rp-res-row">{body}</div>;
   }
   return (
     <a
-      className="res"
+      className="rp-res-row"
       href={resource.url}
       target="_blank"
       rel="noopener noreferrer"
     >
       {body}
-      <Icon name="external" className="icon-sm rm-ext" />
+      <Icon name="external" className="icon-sm rp-ext" />
       <span className="sr-only">(mở trong tab mới)</span>
     </a>
   );
@@ -76,54 +76,53 @@ export function RoadmapItemRow({
   const partsLeft = parts ? parts.total - parts.done : 0;
 
   return (
-    <li className={cx("item rm-item", done && "is-done")}>
-      <div className="item-top">
-        <label className="item-check">
-          <input
-            type="checkbox"
-            checked={done}
-            disabled={pending || locked}
-            aria-label={itemLabel(item)}
-            onChange={(event) => onToggle(item, event.target.checked)}
-          />
-        </label>
-        <div className="od-field od-fill">
-          <span className="item-title">{item.skill.name}</span>
-          <span className="item-meta">
-            <span className="small muted">
-              {formatMinutes(item.plannedMinutes)}
+    <li className={cx("rp-item", done && "is-done")}>
+      <label className="rp-check">
+        <input
+          type="checkbox"
+          checked={done}
+          disabled={pending || locked}
+          aria-label={itemLabel(item)}
+          onChange={(event) => onToggle(item, event.target.checked)}
+        />
+        <span className="rp-tick" aria-hidden="true">
+          <Icon name="check" />
+        </span>
+      </label>
+      <div className="rp-item-body">
+        <p className="rp-item-title">{item.skill.name}</p>
+        <p className="rp-item-meta">
+          <span>{formatMinutes(item.plannedMinutes)}</span>
+          {part && <span className="chip chip-outline">{part}</span>}
+          {skillDone && (
+            <span className="chip chip-mastered">
+              <Icon name="check" />
+              Hoàn thành kỹ năng
             </span>
-            {part && <span className="chip chip-outline">{part}</span>}
-            {skillDone && (
-              <span className="chip chip-mastered">
-                <Icon name="check" />
-                Hoàn thành kỹ năng
-              </span>
-            )}
-            {done && !skillDone && partsLeft > 0 && (
-              <span className="small muted">
-                Còn {partsLeft} phần nữa là xong kỹ năng
-              </span>
-            )}
-            {pending && (
-              <span className="rm-saving small muted">
-                <span className="spinner" aria-hidden="true" />
-                Đang lưu…
-              </span>
-            )}
-          </span>
-        </div>
+          )}
+          {done && !skillDone && partsLeft > 0 && (
+            <span>Còn {partsLeft} phần nữa là xong kỹ năng</span>
+          )}
+          {pending && (
+            <span className="rm-saving">
+              <span className="spinner" aria-hidden="true" />
+              Đang lưu…
+            </span>
+          )}
+        </p>
+        {resources.length > 0 && (
+          <ul
+            className="rp-res list-reset"
+            aria-label={`Tài liệu cho ${item.skill.name}`}
+          >
+            {resources.map((resource) => (
+              <li key={resource.publicId}>
+                <ResourceLink resource={resource} />
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
-      {item.note && <p className="item-note">{item.note}</p>}
-      {resources.length > 0 && (
-        <ul className="res-list" aria-label={`Tài liệu cho ${item.skill.name}`}>
-          {resources.map((resource) => (
-            <li key={resource.publicId}>
-              <ResourceLink resource={resource} />
-            </li>
-          ))}
-        </ul>
-      )}
     </li>
   );
 }

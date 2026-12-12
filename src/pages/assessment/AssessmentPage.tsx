@@ -4,6 +4,7 @@ import { Link, Navigate } from "react-router-dom";
 
 import Brand from "../../components/Brand";
 import SkipLink from "../../components/layout/SkipLink";
+import ThemeScope from "../../components/layout/ThemeScope";
 import PageHead from "../../components/PageHead";
 import { SkeletonRows } from "../../components/Skeleton";
 import { useLoad } from "../../hooks/useLoad";
@@ -124,6 +125,7 @@ const AssessmentPage = () => {
   return (
     <>
       <SkipLink />
+      <ThemeScope />
       <div className="auth-wrap">
         <header className="focus-bar">
           <Brand to={ROUTES.roadmap} />

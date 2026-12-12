@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import type { KeyboardEvent } from "react";
 
 import Icon from "../../components/Icon";
 import type { IconName } from "../../components/Icon";
@@ -12,19 +13,18 @@ import type {
 } from "../../types/roadmapTypes";
 import { RoadmapItemRow } from "./RoadmapItemRow";
 import type { SkillParts } from "./RoadmapItemRow";
-import { weekDates } from "./roadmapFormat";
+import { formatMinutes, weekDates } from "./roadmapFormat";
 
 type WeekState = "done" | "current" | "late" | "upcoming";
 
 // Text and icon next to the colour, so the state is never colour-only.
-const WEEK_STATE: Record<
-  Exclude<WeekState, "upcoming">,
-  { label: string; icon: IconName; chip: string }
-> = {
-  done: { label: "Đã xong", icon: "check", chip: "chip-mastered" },
-  current: { label: "Tuần này", icon: "flag", chip: "chip-info" },
-  late: { label: "Đang chậm", icon: "alert", chip: "chip-partial" },
-};
+const WEEK_STATE: Record<WeekState, { label: string; icon: IconName | null }> =
+  {
+    done: { label: "Đã xong", icon: "check" },
+    current: { label: "Tuần này", icon: "flag" },
+    late: { label: "Đang chậm", icon: "alert" },
+    upcoming: { label: "Sắp tới", icon: null },
+  };
 
 const weekState = (week: Week, currentWeek: number | null): WeekState => {
   if (week.items.length > 0 && week.items.every((i) => i.status === "DONE")) {
@@ -50,118 +50,26 @@ const splitSkillParts = (roadmap: Roadmap): Map<string, SkillParts> => {
   return parts;
 };
 
-/** Weeks behind plus the current one; the last week once the plan is over. */
-const weeksToOpen = (progress: RoadmapProgress): ReadonlySet<number> => {
+/** The week to show first: the earliest one left behind, else this week. */
+const firstWeek = (progress: RoadmapProgress | null): number => {
+  if (!progress) return 1;
   const current = Math.min(progress.currentWeek, progress.totalWeeks);
-  const from = Math.min(progress.earliestIncompleteWeek ?? current, current);
-  const open = new Set<number>();
-  for (let n = from; n <= current; n += 1) open.add(n);
-  return open;
+  return Math.min(progress.earliestIncompleteWeek ?? current, current);
 };
 
-function WeekCard({
-  week,
-  state,
-  current,
-  progress,
-  open,
-  onToggleOpen,
-  parts,
-  pending,
-  locked,
-  onToggleItem,
-}: {
-  week: Week;
-  state: WeekState;
-  /** This is the plan's current week (also true when it is already done). */
-  current: boolean;
-  progress: WeekProgress | undefined;
-  open: boolean;
-  onToggleOpen: () => void;
-  parts: Map<string, SkillParts>;
-  pending: ReadonlySet<string>;
-  locked: boolean;
-  onToggleItem: (item: Item, done: boolean) => void;
-}) {
-  const bodyId = `rm-week-${week.publicId}`;
-  const percent = progress ? Math.round(progress.percent) : null;
-  const badge = state === "upcoming" ? null : WEEK_STATE[state];
-  // A finished current week keeps both facts: it is this week, and it is done.
-  const badgeLabel =
-    badge && state === "done" && current
-      ? `${WEEK_STATE.current.label} · ${badge.label}`
-      : badge?.label;
-
-  return (
-    <li
-      className={cx(
-        "week rm-week",
-        current && "is-current",
-        state === "late" && "is-late",
-        state === "done" && "is-done",
-      )}
-    >
-      <h3 className="rm-week-h">
-        <button
-          type="button"
-          className="week-head"
-          aria-expanded={open}
-          aria-controls={bodyId}
-          onClick={onToggleOpen}
-        >
-          <span className="week-num" aria-hidden="true">
-            {week.weekNumber}
-          </span>
-          <span className="od-field">
-            <span className="strong">
-              Tuần {week.weekNumber} ·{" "}
-              <span className="rm-dates">{weekDates(week)}</span>
-            </span>
-            <span className="small muted">
-              {week.items.length} mục học
-              {percent !== null ? ` · xong ${percent}%` : ""}
-            </span>
-          </span>
-          <span className="week-right">
-            {badge && (
-              <span className={cx("chip", badge.chip)}>
-                <Icon name={badge.icon} />
-                {badgeLabel}
-              </span>
-            )}
-            {percent !== null && (
-              <span className="progress week-mini" aria-hidden="true">
-                <span style={{ width: `${percent}%` }} />
-              </span>
-            )}
-          </span>
-          <Icon name="chevronDown" className="chev" />
-        </button>
-      </h3>
-      <div id={bodyId} className="week-body" hidden={!open}>
-        {week.objective && <p className="week-objective">{week.objective}</p>}
-        <ul className="list-reset rm-items">
-          {week.items.map((item) => (
-            <RoadmapItemRow
-              key={item.publicId}
-              item={item}
-              parts={
-                item.partCount > 1 ? parts.get(item.skill.publicId) : undefined
-              }
-              pending={pending.has(item.publicId)}
-              locked={locked}
-              onToggle={onToggleItem}
-            />
-          ))}
-        </ul>
-      </div>
-    </li>
-  );
-}
+const percentOf = (week: Week, progress: WeekProgress | undefined) => {
+  if (progress) return Math.round(progress.percent);
+  const done = week.items
+    .filter((i) => i.status === "DONE")
+    .reduce((sum, i) => sum + i.plannedMinutes, 0);
+  return week.totalMinutes > 0
+    ? Math.round((done / week.totalMinutes) * 100)
+    : 0;
+};
 
 /**
- * Week-by-week plan. The current week and weeks that fell behind start open;
- * the learner can open or close any week. Remount (key) for a new roadmap.
+ * The plan as a path: every week is a stop on the left, the chosen week's
+ * skills and materials on the right. Remount (key) for a new roadmap.
  */
 export function RoadmapTimeline({
   roadmap,
@@ -179,53 +87,175 @@ export function RoadmapTimeline({
   readOnly?: boolean;
   onToggleItem: (item: Item, done: boolean) => void;
 }) {
-  const [toggled, setToggled] = useState<Record<string, boolean>>({});
-  // Decided once, when progress first arrives, so a week does not snap shut
-  // the moment its last item is ticked.
-  const [startOpen, setStartOpen] = useState<ReadonlySet<number> | null>(null);
-  if (startOpen === null && progress) setStartOpen(weeksToOpen(progress));
+  // Chosen once, when progress first arrives; afterwards only the learner
+  // moves it, so ticking the last item does not jump to another week.
+  const [chosen, setChosen] = useState<number | null>(null);
+  const [startWeek, setStartWeek] = useState<number | null>(null);
+  if (startWeek === null && progress) setStartWeek(firstWeek(progress));
   const parts = useMemo(() => splitSkillParts(roadmap), [roadmap]);
+  const stops = useRef<(HTMLButtonElement | null)[]>([]);
+  const detail = useRef<HTMLHeadingElement>(null);
+
   const currentWeek = progress?.currentWeek ?? null;
   const weekProgress = new Map(
     (progress?.weeks ?? []).map((w) => [w.weekNumber, w]),
   );
+  const weeks = roadmap.weeks;
+  const shownNumber = chosen ?? startWeek ?? 1;
+  const shownIndex = Math.max(
+    0,
+    weeks.findIndex((w) => w.weekNumber === shownNumber),
+  );
+  const shown = weeks[shownIndex];
+
+  const choose = (index: number, focusDetail = false) => {
+    const week = weeks[index];
+    if (!week) return;
+    setChosen(week.weekNumber);
+    if (focusDetail) detail.current?.focus({ preventScroll: true });
+  };
+
+  // Arrow keys move along the path (one tab stop for the whole list).
+  const onRailKey = (index: number) => (e: KeyboardEvent) => {
+    const next =
+      e.key === "ArrowDown" || e.key === "ArrowRight"
+        ? index + 1
+        : e.key === "ArrowUp" || e.key === "ArrowLeft"
+          ? index - 1
+          : e.key === "Home"
+            ? 0
+            : e.key === "End"
+              ? weeks.length - 1
+              : null;
+    if (next === null || next < 0 || next >= weeks.length) return;
+    e.preventDefault();
+    choose(next);
+    stops.current[next]?.focus();
+  };
+
+  if (!shown) return null;
+  const shownState = weekState(shown, currentWeek);
+  const shownPercent = percentOf(shown, weekProgress.get(shown.weekNumber));
+  const detailId = "rp-week-detail";
 
   return (
     <section
-      className="od-stack"
+      className="rp-board"
       aria-labelledby="rm-weeks-title"
       aria-busy={locked || undefined}
     >
-      <h2 id="rm-weeks-title" className="h3">
+      <h2 id="rm-weeks-title" className="sr-only">
         Các tuần học
       </h2>
-      <ol className="timeline list-reset">
-        {roadmap.weeks.map((week) => {
-          const state = weekState(week, currentWeek);
-          const open =
-            toggled[week.publicId] ??
-            (startOpen
-              ? startOpen.has(week.weekNumber)
-              : week.weekNumber === 1);
-          return (
-            <WeekCard
-              key={week.publicId}
-              week={week}
-              state={state}
-              current={currentWeek === week.weekNumber}
-              progress={weekProgress.get(week.weekNumber)}
-              open={open}
-              onToggleOpen={() =>
-                setToggled((prev) => ({ ...prev, [week.publicId]: !open }))
+
+      <nav className="rp-rail" aria-label="Các tuần của lộ trình">
+        <ol className="list-reset">
+          {weeks.map((week, index) => {
+            const state = weekState(week, currentWeek);
+            const isShown = index === shownIndex;
+            const percent = percentOf(week, weekProgress.get(week.weekNumber));
+            return (
+              <li
+                key={week.publicId}
+                className={cx(
+                  "rp-stop",
+                  `is-${state}`,
+                  currentWeek === week.weekNumber && "is-now",
+                )}
+              >
+                <button
+                  type="button"
+                  ref={(el) => {
+                    stops.current[index] = el;
+                  }}
+                  aria-current={isShown ? "step" : undefined}
+                  aria-controls={detailId}
+                  tabIndex={isShown ? 0 : -1}
+                  onClick={() => choose(index)}
+                  onKeyDown={onRailKey(index)}
+                >
+                  <span className="rp-node" aria-hidden="true">
+                    {state === "done" ? <Icon name="check" /> : week.weekNumber}
+                  </span>
+                  <span className="rp-stop-text">
+                    <span className="rp-stop-title">
+                      Tuần {week.weekNumber}
+                      <span className="rp-stop-dates">{weekDates(week)}</span>
+                    </span>
+                    <span className="rp-stop-sub">
+                      {state === "current" || state === "late"
+                        ? `${WEEK_STATE[state].label} · `
+                        : ""}
+                      {percent}%
+                    </span>
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+      </nav>
+
+      <div className="rp-detail" id={detailId}>
+        <header className="rp-detail-head">
+          <div>
+            <h3 tabIndex={-1} ref={detail}>
+              Tuần {shown.weekNumber}
+              <span className="sr-only"> trên {weeks.length}</span>
+              <span className="rp-detail-dates">{weekDates(shown)}</span>
+            </h3>
+          </div>
+          <div className="rp-detail-state">
+            <span className={cx("rp-state", `is-${shownState}`)}>
+              {WEEK_STATE[shownState].icon && (
+                <Icon name={WEEK_STATE[shownState].icon} />
+              )}
+              {WEEK_STATE[shownState].label}
+            </span>
+            <span className="rp-week-figure">
+              <strong className="num">{shownPercent}%</strong> ·{" "}
+              {formatMinutes(shown.totalMinutes)}
+            </span>
+          </div>
+        </header>
+        <div className="rp-week-bar" aria-hidden="true">
+          <span style={{ width: `${shownPercent}%` }} />
+        </div>
+
+        <ul className="list-reset rp-items">
+          {shown.items.map((item) => (
+            <RoadmapItemRow
+              key={item.publicId}
+              item={item}
+              parts={
+                item.partCount > 1 ? parts.get(item.skill.publicId) : undefined
               }
-              parts={parts}
-              pending={pending}
+              pending={pending.has(item.publicId)}
               locked={locked || readOnly}
-              onToggleItem={onToggleItem}
+              onToggle={onToggleItem}
             />
-          );
-        })}
-      </ol>
+          ))}
+        </ul>
+
+        <div className="rp-step">
+          <button
+            type="button"
+            className="btn btn-ghost"
+            disabled={shownIndex === 0}
+            onClick={() => choose(shownIndex - 1, true)}
+          >
+            <Icon name="arrowL" /> Tuần trước
+          </button>
+          <button
+            type="button"
+            className="btn btn-ghost"
+            disabled={shownIndex === weeks.length - 1}
+            onClick={() => choose(shownIndex + 1, true)}
+          >
+            Tuần sau <Icon name="arrowR" />
+          </button>
+        </div>
+      </div>
     </section>
   );
 }

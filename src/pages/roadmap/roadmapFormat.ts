@@ -71,13 +71,12 @@ const formatResetsAt = (iso: string): string => {
   return `${time} ngày ${day}`;
 };
 
-/** One sentence about today's generations, e.g. for the button's hint. */
+/** Short note under the regenerate button. */
 export const quotaText = (quota: RoadmapQuota): string => {
-  const reset = formatResetsAt(quota.resetsAt);
   if (quota.remaining <= 0) {
-    return `Bạn đã dùng hết ${quota.limit} lượt tạo lộ trình hôm nay. Lượt mới có lại lúc ${reset}.`;
+    return `Hết lượt tạo hôm nay, có lại lúc ${formatResetsAt(quota.resetsAt)}.`;
   }
-  return `Hôm nay bạn còn ${quota.remaining}/${quota.limit} lượt tạo. Số lượt tính lại lúc ${reset}.`;
+  return `Còn ${quota.remaining}/${quota.limit} lượt tạo hôm nay.`;
 };
 
 /** "Phần 2/3" only for a skill split across weeks. */

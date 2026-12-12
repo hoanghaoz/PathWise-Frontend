@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react";
 
 import { Link } from "react-router-dom";
 
-import PageHead from "../../components/PageHead";
+import Icon from "../../components/Icon";
+import HeadHills from "../../components/layout/HeadHills";
 import { SkeletonRows } from "../../components/Skeleton";
 import { useLearningProfile } from "../../contexts/useLearningProfile";
 import { useToast } from "../../contexts/useToast";
@@ -79,7 +80,6 @@ const RoadmapPage = () => {
   const [failure, setFailure] = useState<GenerateFailure | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [announcement, setAnnouncement] = useState("");
-  const [progressFailed, setProgressFailed] = useState(false);
   const generatingRef = useRef(false);
   const progressRequest = useRef(0);
   const summaryHeading = useRef<HTMLHeadingElement>(null);
@@ -106,21 +106,17 @@ const RoadmapPage = () => {
 
   const refreshProgress = async (announce: boolean) => {
     const request = ++progressRequest.current;
-    setProgressFailed(false);
     try {
       const next = await roadmapService.getProgress();
       if (request !== progressRequest.current) return;
       setChanges((prev) => ({ ...prev, progress: next }));
-      if (!next) setProgressFailed(true);
       if (announce && next) {
         setAnnouncement(
           `Đã hoàn thành ${Math.round(next.totalPercent)}% lộ trình, xong ${next.skillsCompleted}/${next.skillsTotal} kỹ năng.`,
         );
       }
     } catch {
-      // Keep the last numbers if there are any; with none, the summary
-      // offers a retry instead of loading forever.
-      if (request === progressRequest.current) setProgressFailed(true);
+      // Keep the last numbers; the week states just stay as they were.
     }
   };
 
@@ -227,21 +223,29 @@ const RoadmapPage = () => {
   );
 
   return (
-    <div className="page rm-page">
-      <PageHead
-        eyebrow="Lộ trình"
-        title="Lộ trình học"
-        lead={
-          roadmap
-            ? "Mỗi tuần là một chặng. Tick từng mục khi bạn học xong để PathWise theo kịp tiến độ của bạn."
-            : undefined
-        }
-        actions={
-          <Link to={ROUTES.roadmapHistory} className="btn btn-secondary">
-            Lịch sử lộ trình
+    <div className="page page-wide rm-page rp-page">
+      <header className="rd-head">
+        <HeadHills />
+        <span className="rd-head-icon" aria-hidden="true">
+          <Icon name="route" />
+        </span>
+        <div className="rd-head-text">
+          <h1 id="page-title" tabIndex={-1}>
+            Lộ trình học
+          </h1>
+          {roadmap?.explanation && (
+            <p className="lead">{roadmap.explanation}</p>
+          )}
+        </div>
+        <div className="od-cluster">
+          <Link to={ROUTES.progress} className="btn btn-secondary">
+            Xem tiến độ
           </Link>
-        }
-      />
+          <Link to={ROUTES.roadmapHistory} className="btn btn-secondary">
+            Lịch sử
+          </Link>
+        </div>
+      </header>
 
       {load.status === "loading" && !data && (
         <SkeletonRows rows={4} label="Đang tải lộ trình" />
@@ -280,10 +284,6 @@ const RoadmapPage = () => {
         <>
           {failureView}
           <RoadmapSummary
-            roadmap={roadmap}
-            progress={progress}
-            progressFailed={progressFailed}
-            onRetryProgress={() => void refreshProgress(false)}
             headingRef={summaryHeading}
             quota={data.quota}
             generating={generating}
