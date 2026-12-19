@@ -4,6 +4,7 @@ import type { ApiSuccessResponse } from "../types/commonTypes";
 import type {
   AnswerOutcome,
   AssessmentResult,
+  AssessmentReview,
   AssessmentStep,
   SubmitAnswerRequest,
 } from "../types/assessmentTypes";
@@ -43,5 +44,17 @@ export const assessmentService = {
       if (handleApiError(error).statusCode === 404) return null;
       throw error;
     }
+  },
+
+  /**
+   * Wrong answers of a finished quiz with the right option and why. 409 while
+   * the quiz is not COMPLETED (never available mid-quiz, so it can't leak
+   * answers). The first call takes a few seconds: the LLM writes explanations.
+   */
+  async getReview(sessionId: string): Promise<AssessmentReview> {
+    const { data } = await api.get<ApiSuccessResponse<AssessmentReview>>(
+      `/assessment/${sessionId}/review`,
+    );
+    return data.data;
   },
 };

@@ -7,7 +7,9 @@ import Icon from "../../components/Icon";
 import HeadHills from "../../components/layout/HeadHills";
 import PageHead from "../../components/PageHead";
 import { SkeletonRows } from "../../components/Skeleton";
+import FeedbackSection from "./result/FeedbackSection";
 import NextSkills from "./result/NextSkills";
+import ReviewModal from "./result/ReviewModal";
 import SkillPanel from "./result/SkillPanel";
 import SkillSearch from "./result/SkillSearch";
 import { useLearningProfile } from "../../contexts/useLearningProfile";
@@ -95,6 +97,7 @@ const ResultBody = ({ result }: { result: AssessmentResult }) => {
   );
 
   const [mode, setMode] = useState<"graph" | "list">("graph");
+  const [reviewing, setReviewing] = useState(false);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [selected, setSelected] = useState<string | null>(null);
   const [zoom, setZoom] = useState(1);
@@ -152,9 +155,18 @@ const ResultBody = ({ result }: { result: AssessmentResult }) => {
         ) : (
           <span />
         )}
-        <Link to={ROUTES.assessment} className="btn btn-secondary">
-          Làm lại quiz
-        </Link>
+        <div className="od-cluster">
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => setReviewing(true)}
+          >
+            Xem lại câu sai
+          </button>
+          <Link to={ROUTES.assessment} className="btn btn-secondary">
+            Làm lại quiz
+          </Link>
+        </div>
       </div>
 
       <header className="rd-head">
@@ -188,6 +200,8 @@ const ResultBody = ({ result }: { result: AssessmentResult }) => {
           </button>
         </div>
       </header>
+
+      <FeedbackSection feedback={result.feedback} />
 
       {mode === "graph" && (
         <section className="rd-board" aria-labelledby="graph-h">
@@ -338,6 +352,13 @@ const ResultBody = ({ result }: { result: AssessmentResult }) => {
             })}
           </div>
         </section>
+      )}
+
+      {reviewing && (
+        <ReviewModal
+          sessionId={result.sessionId}
+          onClose={() => setReviewing(false)}
+        />
       )}
     </>
   );
