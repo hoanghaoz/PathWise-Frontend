@@ -84,5 +84,3 @@ docs/           tài liệu từng tính năng (tiếng Việt)
 - Nhánh có tiền tố `feature/`, `fix/`, `docs/` hoặc `chore/`; không push thẳng vào `main`, đi qua Pull Request.
 - Commit theo Conventional Commits: `<type>: <mô tả>` với type là `feat|fix|docs|style|refactor|perf|test|chore`, mô tả từ 10 ký tự (hook `commit-msg` của commitlint kiểm tra).
 - Hook `pre-commit` chạy eslint `--fix` và prettier trên các file đã stage.
-
-Hướng dẫn chi tiết cho Claude Code nằm trong [`CLAUDE.md`](CLAUDE.md).
