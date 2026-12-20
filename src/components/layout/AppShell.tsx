@@ -31,6 +31,7 @@ const ADMIN_NAV: NavItem[] = [
   { to: ROUTES.adminGraph, label: "Skill graph", icon: "graph" },
   { to: ROUTES.adminContent, label: "Tài liệu & câu hỏi", icon: "layers" },
   { to: ROUTES.adminStats, label: "Thống kê", icon: "chart" },
+  { to: ROUTES.adminUsers, label: "Người dùng", icon: "user" },
 ];
 
 /**
