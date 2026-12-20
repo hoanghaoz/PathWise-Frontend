@@ -16,6 +16,7 @@ import AdminContentPage from "./pages/admin/AdminContentPage";
 import AdminDirectionsPage from "./pages/admin/AdminDirectionsPage";
 import AdminGraphPage from "./pages/admin/AdminGraphPage";
 import AdminStatisticsPage from "./pages/admin/AdminStatisticsPage";
+import AdminQuestionsPage from "./pages/admin/AdminQuestionsPage";
 import AdminSkillsPage from "./pages/admin/AdminSkillsPage";
 import AdminUsersPage from "./pages/admin/AdminUsersPage";
 import ForgotPasswordPage from "./pages/auth/ForgotPasswordPage";
@@ -121,6 +122,10 @@ const App = () => (
                 <Route
                   path={ROUTES.adminStats}
                   element={<AdminStatisticsPage />}
+                />
+                <Route
+                  path={ROUTES.adminQuestions}
+                  element={<AdminQuestionsPage />}
                 />
                 <Route path={ROUTES.adminUsers} element={<AdminUsersPage />} />
               </Route>

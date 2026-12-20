@@ -2675,3 +2675,63 @@ a.rp-res-row:focus-visible {
 .pr-history-status {
   font-weight: 600;
 }
+
+/* ---- Admin content screens (questions, exercises) — prefix `ac-` ---- */
+.ac-slots {
+  display: grid;
+}
+.ac-slot {
+  display: grid;
+  gap: var(--s-12);
+  padding: var(--s-16) 0;
+  border-top: 1px solid var(--border);
+}
+.ac-slot:last-child {
+  border-bottom: 1px solid var(--border);
+}
+.ac-slot-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-12);
+}
+.ac-slot-title {
+  margin: 0;
+  font-size: var(--fs-16);
+}
+.ac-question {
+  margin: 0;
+  white-space: pre-wrap;
+}
+.ac-answers {
+  display: grid;
+  gap: var(--s-4);
+}
+.ac-answer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-8);
+  padding: var(--s-4) var(--s-8);
+  border-left: 3px solid var(--border);
+}
+.ac-answer.is-correct {
+  border-left-color: var(--mastered);
+  background: var(--mastered-soft);
+}
+.ac-options {
+  display: grid;
+  gap: var(--s-8);
+  border: 0;
+  padding: 0;
+}
+.ac-option {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--s-8);
+}
+.ac-option-err {
+  grid-column: 2;
+}
