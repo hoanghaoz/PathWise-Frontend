@@ -11,7 +11,8 @@ Thiết kế: `docs/superpowers/specs/2026-12-12-practice-exercises-design.md`.
 3. Trang tải đề (`GET /practice/exercises/:publicId`) và lịch sử nộp (`GET .../submissions`). Trình soạn code bắt đầu từ code của lần nộp gần nhất, hoặc `starterCode`.
 4. **Chạy và chấm** gửi `POST .../submissions` với `roadmapItemId` lấy từ `?item=` (không có thì không gửi). Request đồng bộ, 1–30 giây, timeout 45 giây; nút bị khoá khi đang chờ.
 5. Kết quả: test mẫu hiện kết quả của bạn cạnh kết quả mong đợi, test ẩn chỉ hiện đạt/chưa đạt kèm verdict. `status: "ERROR"` là lỗi biên dịch.
-6. Nếu `roadmapItemCompleted: true`, trang báo "Hoàn thành kỹ năng". `/roadmap` tải lại dữ liệu mỗi lần mở nên mục đã xong khi quay về; không cần gọi `PATCH /roadmap/items/:id/status`.
+6. Với bài nộp `FAILED`/`ERROR`, nút **Hỏi AI vì sao sai** gọi `POST /practice/submissions/:publicId/hint` (không body, timeout 60 giây, nút khoá khi đang chờ). Kết quả `{ diagnosis, hints[1-3], nextStep }` hiện thành đoạn chẩn đoán, danh sách gợi ý mở dần từng cái (càng sau càng cụ thể) và khung "Thử tiếp". Backend sinh gợi ý một lần rồi lưu: hỏi lại trả đúng gợi ý cũ, và `Submission.hint` trong lịch sử nộp đã có sẵn nên nạp lại bài nộp cũ hiện gợi ý ngay, không hiện nút. Lỗi: 400 (bài đã đạt), 404, 500 (AI lỗi, nút đổi thành "Thử lại"); xem `toHintMessage`.
+7. Nếu `roadmapItemCompleted: true`, trang báo "Hoàn thành kỹ năng". `/roadmap` tải lại dữ liệu mỗi lần mở nên mục đã xong khi quay về; không cần gọi `PATCH /roadmap/items/:id/status`.
 
 ## Lỗi khi nộp bài (`shared/practiceErrors.ts`)
 
@@ -40,8 +41,8 @@ Judge0 không chạy thì nộp bài trả 500 "The code runner is unavailable".
 
 ## Mã nguồn
 
-- `services/practiceService.ts`, `types/practiceTypes`, `shared/practiceErrors.ts`
-- `pages/practice/`: `PracticePage`, `ExercisePicker`, `ExerciseStatement`, `SubmissionResult`, `SubmissionHistory`
+- `services/practiceService.ts` (`askHint`), `types/practiceTypes`, `shared/practiceErrors.ts`
+- `pages/practice/`: `PracticePage`, `ExercisePicker`, `ExerciseStatement`, `SubmissionResult`, `SubmissionHint`, `SubmissionHistory`
 - `components/code/`: `CodeEditor` (CodeMirror 6) và `LazyCodeEditor`; trang và trình soạn code được tải theo yêu cầu nên các trang khác không nặng thêm
 - `hooks/useHasExercises.ts`
 - Style: phần `pr-` cuối `styles/dashboard.css`

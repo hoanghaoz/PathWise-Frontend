@@ -3,9 +3,11 @@ import { cx } from "../../shared/cx";
 import type {
   CaseResult,
   Submission,
+  SubmissionHint as Hint,
   VisibleCase,
 } from "../../types/practiceTypes";
 import { VERDICT_LABELS } from "./practiceFormat";
+import SubmissionHint from "./SubmissionHint";
 
 const SUMMARY: Record<Submission["status"], string> = {
   PASSED: "Đạt tất cả test",
@@ -63,9 +65,11 @@ function CaseRow({
 const SubmissionResult = ({
   submission,
   visibleCases,
+  onHint,
 }: {
   submission: Submission;
   visibleCases: VisibleCase[];
+  onHint: (submissionId: string, hint: Hint) => void;
 }) => {
   const byPosition = new Map(visibleCases.map((c) => [c.position, c]));
   return (
@@ -82,6 +86,11 @@ const SubmissionResult = ({
           {submission.passedCount}/{submission.totalCount} test
         </span>
       </p>
+      <SubmissionHint
+        key={submission.publicId}
+        submission={submission}
+        onHint={onHint}
+      />
       <ul className="list-reset pr-result-list">
         {submission.results.map((result) => (
           <CaseRow
