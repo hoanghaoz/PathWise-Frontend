@@ -62,6 +62,9 @@ const FIELD_IDS: Record<Field, string> = {
   testCases: "ex-cases",
 };
 
+const VISIBLE_CASE_MESSAGE =
+  "Bài đã publish cần ít nhất một test case hiển thị (không ẩn). Hãy thêm một test hiển thị (bỏ chọn “Test ẩn”), hoặc bỏ chọn Publish.";
+
 const numberOrUndefined = (value: string): number | undefined =>
   value.trim() ? Number(value) : undefined;
 
@@ -143,6 +146,10 @@ const ExerciseForm = ({
   const [formError, setFormError] = useState("");
   const [saving, setSaving] = useState(false);
 
+  // A published exercise needs a test case learners can see (not hidden), also
+  // after the removals and new rows of this very save.
+  const hasVisibleCase = rows.some((r) => !r.removed && !r.isHidden);
+
   const clear = (field: Field) =>
     setErrors((prev) => (prev[field] ? { ...prev, [field]: undefined } : prev));
 
@@ -176,9 +183,8 @@ const ExerciseForm = ({
       )(memoryLimit),
       position: optionalIntInRange("vị trí", 0, 1_000_000)(position),
     };
-    const live = rows.filter((r) => !r.removed);
-    if (isPublished && live.length === 0) {
-      next.testCases = "Cần ít nhất một test case để publish.";
+    if (isPublished && !hasVisibleCase) {
+      next.testCases = VISIBLE_CASE_MESSAGE;
     }
     for (const key of Object.keys(next) as Field[]) {
       if (!next[key]) delete next[key];
@@ -252,9 +258,11 @@ const ExerciseForm = ({
         return;
       }
 
-      // Order matters for the backend rules: add first (so publishing finds a
-      // test case), then change the exercise (unpublishing before the last
-      // test case goes), then remove.
+      // Order matters for the backend rules (a published exercise always keeps
+      // a visible test case): add first, so publishing finds one and a
+      // replacement exists before an old one goes; then change the exercise,
+      // so unpublishing happens before the last visible case is removed; then
+      // remove.
       for (const row of added) {
         await adminExerciseService.addTestCase(exercise.publicId, {
           input: row.input,
@@ -563,6 +571,9 @@ const ExerciseForm = ({
           <input
             type="checkbox"
             checked={isPublished}
+            // Publishing needs a visible case; an already published exercise
+            // stays tickable so it can be unpublished.
+            disabled={!isPublished && !hasVisibleCase}
             onChange={(e) => {
               setIsPublished(e.target.checked);
               clear("testCases");
@@ -571,7 +582,10 @@ const ExerciseForm = ({
           <span>
             <strong>Publish</strong>
             <span className="check-meta">
-              Học viên chỉ thấy bài đã publish. Cần ít nhất một test case.
+              Học viên chỉ thấy bài đã publish.{" "}
+              {hasVisibleCase
+                ? "Cần ít nhất một test case hiển thị."
+                : "Chưa thể publish: cần ít nhất một test case hiển thị (không ẩn)."}
             </span>
           </span>
         </label>

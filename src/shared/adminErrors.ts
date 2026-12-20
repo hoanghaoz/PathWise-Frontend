@@ -19,6 +19,10 @@ const MESSAGES: Record<string, string> = {
     "Cần ít nhất một test case trước khi publish bài tập.",
   "A published exercise needs at least one test case; unpublish it first":
     "Không xóa được test case cuối của bài đã publish. Hãy bỏ publish trước.",
+  "An exercise needs at least one visible (not hidden) test case before it can be published":
+    "Cần ít nhất một test case hiển thị (không ẩn) trước khi publish bài tập.",
+  "A published exercise needs at least one visible test case; unpublish it first":
+    "Không xóa được test case hiển thị cuối cùng của bài đã publish. Hãy thêm test hiển thị khác hoặc bỏ publish trước.",
   "Add at least one test case before trying the exercise":
     "Bài tập chưa có test case nào để chạy thử.",
   "The code runner is unavailable, please try again":

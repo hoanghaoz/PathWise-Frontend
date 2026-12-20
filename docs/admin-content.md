@@ -14,7 +14,8 @@ Bài tập và câu hỏi gắn vào **kỹ năng**, không gắn thẳng vào h
 
 - **Danh sách** theo kỹ năng, gồm cả bản nháp: chip Nháp / Đã publish, độ khó, ngôn ngữ. Hàng có Sửa, Publish / Bỏ publish, Chạy thử, Xóa.
 - **Form tạo/sửa** (`ExerciseFormModal`): tiêu đề, slug (kebab-case), đề bài Markdown có tab **Xem trước** (`react-markdown`, không bật HTML thô, không có bảng vì chưa cài `remark-gfm`), độ khó 1–5, ngôn ngữ (10 ngôn ngữ), code khởi tạo (`CodeEditor`), giới hạn thời gian / bộ nhớ, vị trí, Publish.
-- **Test case** (`TestCaseEditor`): thêm, xóa, ẩn/hiện (mặc định ẩn), tối đa 50, mỗi trường tối đa 100000 ký tự. BE không có route sửa test case nên test đã lưu chỉ đọc (muốn đổi thì xóa rồi thêm lại). Khi sửa, các thay đổi test case được gửi lúc bấm Lưu theo thứ tự: thêm → cập nhật bài → xóa, để không vi phạm luật "bài đã publish luôn còn ≥ 1 test".
+- **Test case** (`TestCaseEditor`): thêm, xóa, ẩn/hiện (mặc định ẩn), tối đa 50, mỗi trường tối đa 100000 ký tự. BE không có route sửa test case nên test đã lưu chỉ đọc (muốn đổi thì xóa rồi thêm lại). Khi sửa, các thay đổi test case được gửi lúc bấm Lưu theo thứ tự: thêm → cập nhật bài → xóa, để không có lúc nào bài đã publish thiếu test hiển thị.
+- **Luật publish:** bài đã publish cần ít nhất một test case **hiển thị** (không ẩn). Ô Publish bị khóa khi chưa có test hiển thị, và Lưu bị chặn nếu bài đang publish mà (sau các thay đổi trong cùng lần lưu) không còn test hiển thị. Test mới thêm mặc định là ẩn nên nhớ bỏ chọn "Test ẩn".
 - Không đổi được kỹ năng của bài tập đã tạo.
 
 ### Chạy thử (dry-run)
@@ -47,15 +48,17 @@ Sau khi đổi quyền, BE thu hồi refresh token của người đó nên họ
 
 `shared/adminErrors.ts` (`toAdminMessage`) dịch các message BE đã biết, còn lại rơi về `toUserMessage`:
 
-| Tình huống                                           | Mã  | Thông báo               |
-| ---------------------------------------------------- | --- | ----------------------- |
-| Slug bài tập đã tồn tại                              | 409 | Hiện ở ô Slug           |
-| Xóa bài đã có bài nộp                                | 409 | Gợi ý bỏ publish        |
-| Xóa test case cuối của bài đã publish                | 409 | Gợi ý bỏ publish        |
-| Publish / chạy thử khi chưa có test case             | 400 | Cần ≥ 1 test case       |
-| Judge0 chưa chạy (`The code runner is unavailable…`) | 500 | Máy chấm không khả dụng |
-| Câu hỏi trùng độ khó / đã có người trả lời khi xóa   | 409 | Thông báo tiếng Việt    |
-| Admin tự đổi quyền của mình                          | 409 | Không thể tự đổi quyền  |
+| Tình huống                                           | Mã  | Thông báo                               |
+| ---------------------------------------------------- | --- | --------------------------------------- |
+| Slug bài tập đã tồn tại                              | 409 | Hiện ở ô Slug                           |
+| Xóa bài đã có bài nộp                                | 409 | Gợi ý bỏ publish                        |
+| Xóa test case cuối của bài đã publish                | 409 | Gợi ý bỏ publish                        |
+| Publish / chạy thử khi chưa có test case             | 400 | Cần ≥ 1 test case                       |
+| Publish khi chưa có test hiển thị                    | 400 | Cần ≥ 1 test hiển thị                   |
+| Xóa test hiển thị cuối của bài đã publish            | 409 | Thêm test hiển thị khác hoặc bỏ publish |
+| Judge0 chưa chạy (`The code runner is unavailable…`) | 500 | Máy chấm không khả dụng                 |
+| Câu hỏi trùng độ khó / đã có người trả lời khi xóa   | 409 | Thông báo tiếng Việt                    |
+| Admin tự đổi quyền của mình                          | 409 | Không thể tự đổi quyền                  |
 
 ## Chạy thử cục bộ
 
@@ -66,5 +69,5 @@ Chạy BE từ nhánh `feat/frontend-web-exercises` (cho tới khi được merg
 - Trang: `pages/admin/AdminExercisesPage.tsx` (+ `ExerciseFormModal`, `DryRunModal`, `ImportExercisesModal`), `AdminQuestionsPage.tsx` (+ `QuestionFormModal`), `AdminUsersPage.tsx`. Trang Bài tập được `lazy` trong `App.tsx` vì kéo theo CodeMirror và bộ render Markdown.
 - Dùng chung: `components/admin/SkillPicker.tsx`, `components/admin/TestCaseEditor.tsx`, `shared/adminErrors.ts`, các validator `kebabSlug`, `maxLength`, `optionalIntInRange` trong `shared/validators.ts`.
 - Service + kiểu: `services/admin{Exercise,Question,User}Service.ts`, `types/admin{Exercise,Question,User}Types`.
-- `CodeEditor` nhận cả 10 ngôn ngữ; chỉ JavaScript / TypeScript được tô màu, còn lại soạn như văn bản thường.
+- `CodeEditor` nhận cả 10 ngôn ngữ và tô màu theo ngôn ngữ (`components/code/languageSupport.ts`). JavaScript / TypeScript đi kèm sẵn; Python, Java, C/C++, Rust, PHP, Go và C# (`@codemirror/legacy-modes`) được nạp bằng dynamic import, chỉ tải khi chọn ngôn ngữ đó. Nạp lỗi thì editor vẫn dùng được như văn bản thường. Màn luyện tập của học viên dùng chung nên cũng được tô màu.
 - CSS thêm cuối `styles/dashboard.css`, tiền tố `ac-` (chỉ dùng token nên dark mode chạy).
