@@ -63,6 +63,14 @@ export interface CaseResult {
   message: string | null;
 }
 
+/** AI explanation of a failed submission. Vietnamese, light Markdown. */
+export interface SubmissionHint {
+  diagnosis: string;
+  /** 1-3 items, from vaguer to more specific. */
+  hints: string[];
+  nextStep: string;
+}
+
 export interface Submission {
   publicId: string;
   exercisePublicId: string;
@@ -73,6 +81,8 @@ export interface Submission {
   /** ISO timestamp. */
   createdAt: string;
   results: CaseResult[];
+  /** `null` until the learner asks (always `null` right after submitting). */
+  hint: SubmissionHint | null;
 }
 
 export interface SubmitOutcome {

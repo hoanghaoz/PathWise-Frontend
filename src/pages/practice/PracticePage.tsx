@@ -17,6 +17,7 @@ import { MAX_CODE_LENGTH } from "../../types/practiceTypes";
 import type {
   ExerciseDetail,
   Submission,
+  SubmissionHint,
   SubmitOutcome,
 } from "../../types/practiceTypes";
 import ExercisePicker from "./ExercisePicker";
@@ -145,6 +146,29 @@ const PracticePage = () => {
       submitting.current = false;
       setPending(false);
     }
+  };
+
+  // Keep an asked-for hint on the submission shown, and refresh the history,
+  // which now carries it too.
+  const attachHint = (
+    exerciseId: string,
+    submissionId: string,
+    hint: SubmissionHint,
+  ) => {
+    setOutcome((prev) =>
+      prev &&
+      prev.id === exerciseId &&
+      prev.value.submission.publicId === submissionId
+        ? {
+            ...prev,
+            value: {
+              ...prev.value,
+              submission: { ...prev.value.submission, hint },
+            },
+          }
+        : prev,
+    );
+    if (currentId.current === exerciseId) history.retry();
   };
 
   const passedCount = exercises
@@ -353,6 +377,9 @@ const PracticePage = () => {
                     <SubmissionResult
                       submission={shownOutcome.value.submission}
                       visibleCases={exercise.visibleCases}
+                      onHint={(submissionId, hint) =>
+                        attachHint(exercise.publicId, submissionId, hint)
+                      }
                     />
                   ) : (
                     <p className="pr-note">

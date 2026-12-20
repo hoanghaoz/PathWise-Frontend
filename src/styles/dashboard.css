@@ -2657,6 +2657,50 @@ a.rp-res-row:focus-visible {
   font-size: var(--fs-12);
   color: var(--ink-muted);
 }
+.pr-hint {
+  display: grid;
+  gap: var(--s-8);
+  margin: 0 0 var(--s-8);
+}
+.pr-hint-title {
+  display: flex;
+  align-items: center;
+  gap: var(--s-8);
+  margin: 0;
+  font-weight: 600;
+}
+.pr-hint-text :where(p),
+.pr-hint-list :where(p),
+.pr-hint-next :where(p:not(.pr-label)) {
+  margin: 0;
+}
+.pr-hint-text :where(code),
+.pr-hint-list :where(code),
+.pr-hint-next :where(code) {
+  padding: 0 var(--s-4);
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  background: var(--surface-alt);
+  border-radius: 4px;
+}
+.pr-hint-list {
+  display: grid;
+  gap: var(--s-8);
+  margin: 0;
+  padding-left: var(--s-24);
+}
+.pr-hint-next {
+  padding: var(--s-12) var(--s-16);
+  border-left: 3px solid var(--partial);
+  background: var(--partial-soft);
+  border-radius: 0 var(--r-control) var(--r-control) 0;
+}
+.pr-hint-next .pr-label {
+  margin: 0 0 var(--s-4);
+}
+.pr-hint-error {
+  color: var(--danger);
+}
 .pr-history {
   display: grid;
 }

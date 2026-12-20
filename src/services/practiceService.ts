@@ -5,6 +5,7 @@ import type {
   ExerciseDetail,
   ExerciseSummary,
   Submission,
+  SubmissionHint,
   SubmitOutcome,
 } from "../types/practiceTypes";
 
@@ -13,6 +14,9 @@ import type {
 
 /** Judging is synchronous (1-30 s, TypeScript compiles first). */
 export const SUBMIT_TIMEOUT_MS = 45_000;
+
+/** The first hint of a submission is an LLM call (it retries once). */
+export const HINT_TIMEOUT_MS = 60_000;
 
 export const practiceService = {
   /** Empty array when the skill has no exercises (or is unknown: 404). */
@@ -62,6 +66,20 @@ export const practiceService = {
   async listSubmissions(publicId: string): Promise<Submission[]> {
     const { data } = await api.get<ApiSuccessResponse<Submission[]>>(
       `/practice/exercises/${encodeURIComponent(publicId)}/submissions`,
+    );
+    return data.data;
+  },
+
+  /**
+   * AI hint for a FAILED/ERROR submission; generated once, then stored (asking
+   * again returns the same hint). Errors: 400 (submission PASSED), 404, 500
+   * (the AI helper failed: retry).
+   */
+  async askHint(submissionPublicId: string): Promise<SubmissionHint> {
+    const { data } = await api.post<ApiSuccessResponse<SubmissionHint>>(
+      `/practice/submissions/${encodeURIComponent(submissionPublicId)}/hint`,
+      undefined,
+      { timeout: HINT_TIMEOUT_MS },
     );
     return data.data;
   },
