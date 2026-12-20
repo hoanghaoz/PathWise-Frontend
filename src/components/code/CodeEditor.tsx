@@ -16,12 +16,13 @@ import { EditorState } from "@codemirror/state";
 import { EditorView, keymap, lineNumbers } from "@codemirror/view";
 import { useEffect, useRef } from "react";
 
-import type { ExerciseLanguage } from "../../types/practiceTypes";
+import type { AdminExerciseLanguage } from "../../types/adminExerciseTypes";
 
 export interface CodeEditorProps {
   value: string;
   onChange: (code: string) => void;
-  language: ExerciseLanguage;
+  /** Only JavaScript and TypeScript are highlighted; the rest is plain text. */
+  language: AdminExerciseLanguage;
   readOnly?: boolean;
   /** Accessible name of the editing area. */
   label: string;
@@ -79,7 +80,9 @@ const CodeEditor = ({
           bracketMatching(),
           closeBrackets(),
           syntaxHighlighting(defaultHighlightStyle, { fallback: true }),
-          javascript({ typescript: language === "TYPESCRIPT" }),
+          ...(language === "JAVASCRIPT" || language === "TYPESCRIPT"
+            ? [javascript({ typescript: language === "TYPESCRIPT" })]
+            : []),
           keymap.of([...defaultKeymap, ...historyKeymap, indentWithTab]),
           EditorState.readOnly.of(readOnly),
           EditorView.contentAttributes.of({ "aria-label": label }),

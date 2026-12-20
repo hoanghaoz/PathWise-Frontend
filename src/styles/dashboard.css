@@ -2735,3 +2735,66 @@ a.rp-res-row:focus-visible {
 .ac-option-err {
   grid-column: 2;
 }
+.ac-label {
+  font-weight: 600;
+}
+.ac-label-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-8);
+}
+.ac-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--s-16);
+}
+.ac-statement {
+  min-height: 14rem;
+  font-family: var(--font-mono);
+}
+.ac-preview {
+  min-height: 14rem;
+  padding: var(--s-12);
+  border: 1px solid var(--border);
+  border-radius: var(--r-control);
+  background: var(--surface);
+}
+.ac-mono {
+  font-family: var(--font-mono);
+  white-space: pre;
+}
+.ac-cases {
+  display: grid;
+  gap: var(--s-12);
+  border: 0;
+  padding: 0;
+}
+.ac-case-list {
+  display: grid;
+}
+.ac-case {
+  display: grid;
+  gap: var(--s-8);
+  padding: var(--s-12) 0;
+  border-top: 1px solid var(--border);
+}
+.ac-case-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-8);
+}
+.ac-case-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--s-8);
+  margin-left: auto;
+}
+.ac-case-grid,
+.ac-io {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--s-12);
+}

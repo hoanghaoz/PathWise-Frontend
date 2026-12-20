@@ -34,6 +34,9 @@ import { ROUTES } from "./shared/routes";
 
 // Loaded on demand: it brings the code editor and the Markdown renderer.
 const PracticePage = lazy(() => import("./pages/practice/PracticePage"));
+const AdminExercisesPage = lazy(
+  () => import("./pages/admin/AdminExercisesPage"),
+);
 
 const App = () => (
   <BrowserRouter>
@@ -122,6 +125,20 @@ const App = () => (
                 <Route
                   path={ROUTES.adminStats}
                   element={<AdminStatisticsPage />}
+                />
+                <Route
+                  path={ROUTES.adminExercises}
+                  element={
+                    <Suspense
+                      fallback={
+                        <div className="page page-wide">
+                          <SkeletonRows rows={4} label="Đang tải bài tập" />
+                        </div>
+                      }
+                    >
+                      <AdminExercisesPage />
+                    </Suspense>
+                  }
                 />
                 <Route
                   path={ROUTES.adminQuestions}
