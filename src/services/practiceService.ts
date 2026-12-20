@@ -12,7 +12,7 @@ import type {
 // the token. Each returns the unwrapped `data` and throws AxiosError on failure.
 
 /** Judging is synchronous (1-30 s, TypeScript compiles first). */
-const SUBMIT_TIMEOUT_MS = 45_000;
+export const SUBMIT_TIMEOUT_MS = 45_000;
 
 export const practiceService = {
   /** Empty array when the skill has no exercises (or is unknown: 404). */

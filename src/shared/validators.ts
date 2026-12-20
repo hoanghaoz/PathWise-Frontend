@@ -114,3 +114,30 @@ export const intInRange =
     }
     return "";
   };
+
+const KEBAB_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+/** Required kebab-case slug, e.g. sum-of-two-numbers (exercise slugs). */
+export const kebabSlug: Validator = (value) => {
+  const v = value.trim();
+  if (!v) return "Vui lòng nhập slug.";
+  if (v.length > 255) return "Slug tối đa 255 ký tự.";
+  if (!KEBAB_SLUG.test(v)) {
+    return "Slug gồm chữ thường không dấu và số, nối bằng dấu gạch ngang (-), ví dụ: sum-of-two-numbers.";
+  }
+  return "";
+};
+
+/** At most `max` characters (counted as typed, not trimmed). */
+export const maxLength =
+  (label: string, max: number): Validator =>
+  (value) =>
+    value.length > max
+      ? `${label[0].toUpperCase()}${label.slice(1)} tối đa ${max} ký tự.`
+      : "";
+
+/** Like `intInRange`, but empty is fine. */
+export const optionalIntInRange =
+  (label: string, min: number, max: number): Validator =>
+  (value) =>
+    value.trim() ? intInRange(label, min, max)(value) : "";

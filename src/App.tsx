@@ -16,7 +16,9 @@ import AdminContentPage from "./pages/admin/AdminContentPage";
 import AdminDirectionsPage from "./pages/admin/AdminDirectionsPage";
 import AdminGraphPage from "./pages/admin/AdminGraphPage";
 import AdminStatisticsPage from "./pages/admin/AdminStatisticsPage";
+import AdminQuestionsPage from "./pages/admin/AdminQuestionsPage";
 import AdminSkillsPage from "./pages/admin/AdminSkillsPage";
+import AdminUsersPage from "./pages/admin/AdminUsersPage";
 import ForgotPasswordPage from "./pages/auth/ForgotPasswordPage";
 import LoginPage from "./pages/auth/LoginPage";
 import RegisterPage from "./pages/auth/RegisterPage";
@@ -32,6 +34,9 @@ import { ROUTES } from "./shared/routes";
 
 // Loaded on demand: it brings the code editor and the Markdown renderer.
 const PracticePage = lazy(() => import("./pages/practice/PracticePage"));
+const AdminExercisesPage = lazy(
+  () => import("./pages/admin/AdminExercisesPage"),
+);
 
 const App = () => (
   <BrowserRouter>
@@ -121,6 +126,25 @@ const App = () => (
                   path={ROUTES.adminStats}
                   element={<AdminStatisticsPage />}
                 />
+                <Route
+                  path={ROUTES.adminExercises}
+                  element={
+                    <Suspense
+                      fallback={
+                        <div className="page page-wide">
+                          <SkeletonRows rows={4} label="Đang tải bài tập" />
+                        </div>
+                      }
+                    >
+                      <AdminExercisesPage />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path={ROUTES.adminQuestions}
+                  element={<AdminQuestionsPage />}
+                />
+                <Route path={ROUTES.adminUsers} element={<AdminUsersPage />} />
               </Route>
             </Route>
 

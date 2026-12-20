@@ -5,23 +5,25 @@ import {
   historyKeymap,
   indentWithTab,
 } from "@codemirror/commands";
-import { javascript } from "@codemirror/lang-javascript";
 import {
   bracketMatching,
   indentOnInput,
   syntaxHighlighting,
   defaultHighlightStyle,
 } from "@codemirror/language";
-import { EditorState } from "@codemirror/state";
+import { Compartment, EditorState } from "@codemirror/state";
+import type { Extension } from "@codemirror/state";
 import { EditorView, keymap, lineNumbers } from "@codemirror/view";
 import { useEffect, useRef } from "react";
 
-import type { ExerciseLanguage } from "../../types/practiceTypes";
+import type { AdminExerciseLanguage } from "../../types/adminExerciseTypes";
+import { bundledLanguage, loadLanguage } from "./languageSupport";
 
 export interface CodeEditorProps {
   value: string;
   onChange: (code: string) => void;
-  language: ExerciseLanguage;
+  /** Highlighted per language; plain text until (or if) its syntax fails to load. */
+  language: AdminExerciseLanguage;
   readOnly?: boolean;
   /** Accessible name of the editing area. */
   label: string;
@@ -48,6 +50,10 @@ const theme = EditorView.theme({
   },
   ".cm-scroller": { fontFamily: "var(--font-mono, ui-monospace, monospace)" },
 });
+
+// Holds the syntax highlighting so it can be swapped without rebuilding the
+// editor (a language other than JS/TS arrives asynchronously).
+const languageSlot = new Compartment();
 
 /** Controlled CodeMirror 6 editor. Load it through `LazyCodeEditor`. */
 const CodeEditor = ({
@@ -79,7 +85,7 @@ const CodeEditor = ({
           bracketMatching(),
           closeBrackets(),
           syntaxHighlighting(defaultHighlightStyle, { fallback: true }),
-          javascript({ typescript: language === "TYPESCRIPT" }),
+          languageSlot.of([]),
           keymap.of([...defaultKeymap, ...historyKeymap, indentWithTab]),
           EditorState.readOnly.of(readOnly),
           EditorView.contentAttributes.of({ "aria-label": label }),
@@ -96,6 +102,31 @@ const CodeEditor = ({
     return () => {
       editor.destroy();
       view.current = null;
+    };
+  }, [readOnly, label]);
+
+  // Syntax highlighting. JS/TS are applied at once; the others load their own
+  // chunk, and if it fails the editor simply stays plain text.
+  useEffect(() => {
+    const editor = view.current;
+    if (!editor) return;
+    const apply = (extension: Extension | null) => {
+      if (view.current === editor) {
+        editor.dispatch({ effects: languageSlot.reconfigure(extension ?? []) });
+      }
+    };
+    const bundled = bundledLanguage(language);
+    if (bundled) {
+      apply(bundled);
+      return;
+    }
+    apply(null);
+    let stale = false;
+    void loadLanguage(language).then((extension) => {
+      if (!stale) apply(extension);
+    });
+    return () => {
+      stale = true;
     };
   }, [language, readOnly, label]);
 

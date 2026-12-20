@@ -22,6 +22,9 @@ export const ROUTES = {
   adminGraph: "/admin/graph",
   adminContent: "/admin/content",
   adminStats: "/admin/stats",
+  adminExercises: "/admin/exercises",
+  adminQuestions: "/admin/questions",
+  adminUsers: "/admin/users",
 } as const;
 
 /** Where a user lands after logging in (same as the design). */
