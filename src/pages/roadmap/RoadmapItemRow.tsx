@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import Icon from "../../components/Icon";
 import { useHasExercises } from "../../hooks/useHasExercises";
 import { cx } from "../../shared/cx";
-import { practicePath } from "../../shared/routes";
+import { communitySkillPath, practicePath } from "../../shared/routes";
 import { TYPE_LABELS } from "../../types/resourceTypes";
 import type { Item, Resource } from "../../types/roadmapTypes";
 import { formatMinutes, itemLabel, partLabel } from "./roadmapFormat";
@@ -117,6 +117,13 @@ export function RoadmapItemRow({
               Luyện tập
             </Link>
           )}
+          <Link
+            className="btn btn-ghost btn-sm"
+            to={communitySkillPath(item.skill.slug)}
+            state={{ skillName: item.skill.name }}
+          >
+            Hỏi đáp
+          </Link>
           {pending && (
             <span className="rm-saving">
               <span className="spinner" aria-hidden="true" />
