@@ -14,6 +14,8 @@ export const ROUTES = {
   roadmapHistoryDetail: "/roadmap/history/:publicId",
   progress: "/progress",
   practice: "/practice/:skillSlug",
+  communitySkill: "/community/skills/:skillSlug",
+  communityQuestion: "/community/questions/:id",
   result: "/result",
   profile: "/profile",
   // Admin app
@@ -25,6 +27,7 @@ export const ROUTES = {
   adminExercises: "/admin/exercises",
   adminQuestions: "/admin/questions",
   adminUsers: "/admin/users",
+  adminCommunity: "/admin/community",
 } as const;
 
 /** Where a user lands after logging in (same as the design). */
@@ -50,3 +53,11 @@ export const practicePath = (
   const search = query.toString();
   return `/practice/${encodeURIComponent(skillSlug)}${search ? `?${search}` : ""}`;
 };
+
+/** Q&A page of one skill. */
+export const communitySkillPath = (skillSlug: string): string =>
+  `/community/skills/${encodeURIComponent(skillSlug)}`;
+
+/** One community question, addressed by its public id. */
+export const communityQuestionPath = (id: string): string =>
+  `/community/questions/${encodeURIComponent(id)}`;

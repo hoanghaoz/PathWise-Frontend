@@ -37,6 +37,12 @@ const PracticePage = lazy(() => import("./pages/practice/PracticePage"));
 const AdminExercisesPage = lazy(
   () => import("./pages/admin/AdminExercisesPage"),
 );
+const CommunitySkillPage = lazy(
+  () => import("./pages/community/CommunitySkillPage"),
+);
+const QuestionDetailPage = lazy(
+  () => import("./pages/community/QuestionDetailPage"),
+);
 
 const App = () => (
   <BrowserRouter>
@@ -94,6 +100,34 @@ const App = () => (
                         }
                       >
                         <PracticePage />
+                      </Suspense>
+                    }
+                  />
+                  <Route
+                    path={ROUTES.communitySkill}
+                    element={
+                      <Suspense
+                        fallback={
+                          <div className="page page-wide">
+                            <SkeletonRows rows={4} label="Đang tải hỏi đáp" />
+                          </div>
+                        }
+                      >
+                        <CommunitySkillPage />
+                      </Suspense>
+                    }
+                  />
+                  <Route
+                    path={ROUTES.communityQuestion}
+                    element={
+                      <Suspense
+                        fallback={
+                          <div className="page page-wide">
+                            <SkeletonRows rows={4} label="Đang tải câu hỏi" />
+                          </div>
+                        }
+                      >
+                        <QuestionDetailPage />
                       </Suspense>
                     }
                   />
