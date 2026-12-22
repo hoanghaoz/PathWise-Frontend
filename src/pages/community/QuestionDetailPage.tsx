@@ -49,6 +49,9 @@ function AnswerItem({
             Đáp án được chọn
           </span>
         )}
+        {answer.status === "HIDDEN" && (
+          <span className="chip">Đã bị ẩn, chỉ bạn thấy</span>
+        )}
       </p>
       <div className="pr-statement cm-md">
         <Markdown>{answer.body}</Markdown>

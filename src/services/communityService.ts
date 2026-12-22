@@ -12,6 +12,7 @@ import type {
   QuestionDetail,
   QuestionListQuery,
   QuestionSummary,
+  SkillRef,
 } from "../types/communityTypes";
 import type { ApiSuccessResponse } from "../types/commonTypes";
 import { handleApiError } from "../shared/handleApiError";
@@ -46,6 +47,14 @@ export const communityService = {
     const { data } = await api.post<ApiSuccessResponse<QuestionDetail>>(
       `${skillPath(skillSlug)}/questions`,
       body,
+    );
+    return data.data;
+  },
+
+  /** Slug and name of the skill, for the page heading. */
+  async getSkill(skillSlug: string): Promise<SkillRef> {
+    const { data } = await api.get<ApiSuccessResponse<SkillRef>>(
+      skillPath(skillSlug),
     );
     return data.data;
   },

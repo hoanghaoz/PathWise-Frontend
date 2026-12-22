@@ -78,6 +78,8 @@ export interface Answer {
   author: { username: string };
   isAccepted: boolean;
   isMine: boolean;
+  /** Not VISIBLE only for the author's own hidden answer. */
+  status: ContentStatus;
   createdAt: string;
 }
 

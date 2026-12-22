@@ -116,8 +116,10 @@ const CommunitySkillPage = () => {
     toCommunityMessage,
   );
   const data = list.data;
-  const skillName =
-    asSkillName(state) ?? data?.items[0]?.skill.name ?? skillSlug;
+  const skill = useLoad(`community-skill|${skillSlug}`, () =>
+    communityService.getSkill(skillSlug),
+  );
+  const skillName = skill.data?.name ?? asSkillName(state) ?? skillSlug;
   usePageTitle("Hỏi đáp");
 
   const totalPages = data
