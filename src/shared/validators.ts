@@ -141,3 +141,9 @@ export const optionalIntInRange =
   (label: string, min: number, max: number): Validator =>
   (value) =>
     value.trim() ? intInRange(label, min, max)(value) : "";
+
+/** Required text of at most `max` characters (community title and bodies). */
+export const requiredText =
+  (label: string, max: number): Validator =>
+  (value) =>
+    required(label)(value) || maxLength(label, max)(value);
