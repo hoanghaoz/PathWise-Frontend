@@ -14,6 +14,7 @@ export const ADMIN_EXERCISE_LANGUAGES = [
   "GO",
   "RUST",
   "PHP",
+  "SQL",
 ] as const;
 export type AdminExerciseLanguage = (typeof ADMIN_EXERCISE_LANGUAGES)[number];
 
@@ -28,6 +29,7 @@ export const LANGUAGE_LABELS: Record<AdminExerciseLanguage, string> = {
   GO: "Go",
   RUST: "Rust",
   PHP: "PHP",
+  SQL: "SQL",
 };
 
 /** Limits of the backend DTOs. */

@@ -1,6 +1,6 @@
 // Shapes of PathWise-BE /api/practice endpoints (learner side).
 
-export type ExerciseLanguage = "JAVASCRIPT" | "TYPESCRIPT";
+export type ExerciseLanguage = "JAVASCRIPT" | "TYPESCRIPT" | "SQL";
 
 export type Verdict =
   | "ACCEPTED"
