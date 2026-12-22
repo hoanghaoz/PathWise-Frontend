@@ -190,13 +190,20 @@
 }
 
 /* ---------- Admin ---------- */
+.table td.cm-admin-cell {
+  padding: 0;
+  background: var(--surface-alt);
+}
 .cm-admin-detail {
   display: grid;
   gap: var(--s-12);
-  background: var(--surface-alt);
+  padding: var(--s-12) var(--s-16);
 }
 .cm-admin-detail .cm-answer {
   padding-left: 0;
+}
+.cm-admin-detail .cm-list > :last-child {
+  border-bottom: 0;
 }
 
 @media (max-width: 30rem) {

@@ -135,19 +135,21 @@ const AdminCommunityPage = () => {
         </tr>
         {open && (
           <tr>
-            <td colSpan={5} className="cm-admin-detail">
-              <p className="cm-plain">{item.body}</p>
-              <AdminCommunityAnswers
-                questionId={item.id}
-                version={version}
-                busy={busy}
-                onStatus={(answerId, next) =>
-                  request(
-                    { kind: "answer", id: answerId, title: item.title },
-                    next,
-                  )
-                }
-              />
+            <td colSpan={5} className="cm-admin-cell">
+              <div className="cm-admin-detail">
+                <p className="cm-plain">{item.body}</p>
+                <AdminCommunityAnswers
+                  questionId={item.id}
+                  version={version}
+                  busy={busy}
+                  onStatus={(answerId, next) =>
+                    request(
+                      { kind: "answer", id: answerId, title: item.title },
+                      next,
+                    )
+                  }
+                />
+              </div>
             </td>
           </tr>
         )}
