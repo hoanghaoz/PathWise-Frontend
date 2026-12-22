@@ -14,6 +14,7 @@ export const bundledLanguage = (
 };
 
 // Every other language is its own chunk, fetched only when it is picked.
+// SQL has none: no SQL package is installed, so its editor stays plain text.
 const LOADERS: Partial<
   Record<AdminExerciseLanguage, () => Promise<Extension>>
 > = {
