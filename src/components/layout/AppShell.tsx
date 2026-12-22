@@ -33,6 +33,7 @@ const ADMIN_NAV: NavItem[] = [
   { to: ROUTES.adminStats, label: "Thống kê", icon: "chart" },
   { to: ROUTES.adminExercises, label: "Bài tập", icon: "play" },
   { to: ROUTES.adminQuestions, label: "Câu hỏi đầu vào", icon: "list" },
+  { to: ROUTES.adminCommunity, label: "Hỏi đáp", icon: "info" },
   { to: ROUTES.adminUsers, label: "Người dùng", icon: "user" },
 ];
 
