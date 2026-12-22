@@ -12,6 +12,7 @@ import { usePageTitle } from "../../hooks/usePageTitle";
 import { toUserMessage } from "../../shared/apiErrorMessages";
 import { handleApiError } from "../../shared/handleApiError";
 import { ROUTES } from "../../shared/routes";
+import HelperSection from "./HelperSection";
 import LearningProfileSection from "./LearningProfileSection";
 import {
   PASSWORD_HELP,
@@ -131,6 +132,7 @@ const ProfilePage = () => {
           </div>
         </form>
       </section>
+      {user.role === "USER" && <HelperSection />}
     </div>
   );
 };
