@@ -23,6 +23,7 @@ import ForgotPasswordPage from "./pages/auth/ForgotPasswordPage";
 import LoginPage from "./pages/auth/LoginPage";
 import RegisterPage from "./pages/auth/RegisterPage";
 import ResetPasswordPage from "./pages/auth/ResetPasswordPage";
+import VerifyEmailPage from "./pages/auth/VerifyEmailPage";
 import LandingPage from "./pages/landing/LandingPage";
 import OnboardingPage from "./pages/onboarding/OnboardingPage";
 import ProfilePage from "./pages/profile/ProfilePage";
@@ -55,10 +56,11 @@ const App = () => (
           <Routes>
             <Route path={ROUTES.landing} element={<LandingPage />} />
 
-            {/* Login / register: a logged-in user is sent to the app */}
+            {/* Login / register / verify email: a logged-in user is sent to the app */}
             <Route element={<GuestOnly />}>
               <Route path={ROUTES.login} element={<LoginPage />} />
               <Route path={ROUTES.register} element={<RegisterPage />} />
+              <Route path={ROUTES.verifyEmail} element={<VerifyEmailPage />} />
             </Route>
             <Route
               path={ROUTES.forgotPassword}

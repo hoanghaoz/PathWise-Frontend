@@ -2,6 +2,7 @@ import { useNavigate } from "react-router-dom";
 
 import FormAlert from "../../components/form/FormAlert";
 import FormField from "../../components/form/FormField";
+import ResendCodeButton from "../../components/form/ResendCodeButton";
 import SubmitButton from "../../components/form/SubmitButton";
 import Icon from "../../components/Icon";
 import PageHead from "../../components/PageHead";
@@ -9,15 +10,18 @@ import { useAuth } from "../../contexts/useAuth";
 import { useToast } from "../../contexts/useToast";
 import { useForm } from "../../hooks/useForm";
 import { usePageTitle } from "../../hooks/usePageTitle";
+import { authService } from "../../services/authService";
 import { toUserMessage } from "../../shared/apiErrorMessages";
 import { handleApiError } from "../../shared/handleApiError";
 import { ROUTES } from "../../shared/routes";
 import HelperSection from "./HelperSection";
 import LearningProfileSection from "./LearningProfileSection";
 import {
+  OTP_LENGTH,
   PASSWORD_HELP,
   matches,
   newPassword,
+  otpCode,
   required,
 } from "../../shared/validators";
 
@@ -33,11 +37,12 @@ const ProfilePage = () => {
   const navigate = useNavigate();
   const form = useForm({
     idPrefix: "pw",
-    initial: { currentPassword: "", newPassword: "", confirm: "" },
+    initial: { currentPassword: "", newPassword: "", confirm: "", otp: "" },
     rules: {
       currentPassword: required("mật khẩu hiện tại"),
       newPassword: newPassword("mật khẩu mới"),
       confirm: (value, all) => matches(() => all.newPassword)(value),
+      otp: otpCode,
     },
   });
 
@@ -48,6 +53,7 @@ const ProfilePage = () => {
       await changePassword({
         currentPassword: values.currentPassword,
         newPassword: values.newPassword,
+        otp: values.otp.trim(),
       });
       form.reset();
       showToast("Đã đổi mật khẩu. Các thiết bị khác đã được đăng xuất.");
@@ -57,6 +63,9 @@ const ProfilePage = () => {
       if (apiError.message === "Current password is incorrect") {
         form.setErrors({ currentPassword: message });
         document.getElementById("pw-currentPassword")?.focus();
+      } else if (apiError.message === "Invalid or expired verification code") {
+        form.setErrors({ otp: message });
+        document.getElementById("pw-otp")?.focus();
       } else if (
         apiError.message ===
         "New password must be different from the current password"
@@ -116,6 +125,23 @@ const ProfilePage = () => {
               type="password"
               required
               autoComplete="new-password"
+            />
+          </div>
+          <FormField
+            {...form.field("otp")}
+            label="Mã xác nhận"
+            required
+            autoComplete="one-time-code"
+            inputMode="numeric"
+            maxLength={OTP_LENGTH}
+            inputClassName="input-otp"
+            help={`Mã ${OTP_LENGTH} số được gửi tới ${user.email}.`}
+          />
+          <div className="otp-actions">
+            <ResendCodeButton
+              label="Gửi mã"
+              initialSeconds={0}
+              send={authService.requestChangePasswordOtp}
             />
           </div>
           <div

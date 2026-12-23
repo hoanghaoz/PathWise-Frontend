@@ -4,8 +4,6 @@ import FormAlert from "../../components/form/FormAlert";
 import FormField from "../../components/form/FormField";
 import SubmitButton from "../../components/form/SubmitButton";
 import AuthLayout from "../../components/layout/AuthLayout";
-import { useAuth } from "../../contexts/useAuth";
-import { useToast } from "../../contexts/useToast";
 import { useForm } from "../../hooks/useForm";
 import { usePageTitle } from "../../hooks/usePageTitle";
 import { authService } from "../../services/authService";
@@ -21,13 +19,11 @@ import {
 } from "../../shared/validators";
 
 /**
- * POST /api/auth/register, then logs in with the same credentials.
- * On success GuestOnly redirects to the app.
+ * POST /api/auth/register. The account cannot log in until the email is
+ * confirmed, so on success the user goes to the code screen.
  */
 const RegisterPage = () => {
   usePageTitle("Đăng ký");
-  const { login } = useAuth();
-  const { showToast } = useToast();
   const navigate = useNavigate();
   const form = useForm({
     idPrefix: "rg",
@@ -65,14 +61,7 @@ const RegisterPage = () => {
       return;
     }
 
-    try {
-      await login({ identifier: body.email, password: body.password });
-      showToast("Đã tạo tài khoản. Chào mừng bạn đến với PathWise!");
-    } catch {
-      // The account exists; only the automatic login failed (e.g. rate limit).
-      showToast("Đã tạo tài khoản. Hãy đăng nhập để tiếp tục.");
-      navigate(ROUTES.login, { replace: true });
-    }
+    navigate(ROUTES.verifyEmail, { state: { email: body.email } });
   });
 
   return (

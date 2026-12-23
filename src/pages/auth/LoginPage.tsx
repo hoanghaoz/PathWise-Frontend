@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 import FormAlert from "../../components/form/FormAlert";
 import FormField from "../../components/form/FormField";
@@ -12,10 +12,13 @@ import { handleApiError } from "../../shared/handleApiError";
 import { ROUTES } from "../../shared/routes";
 import { required } from "../../shared/validators";
 
+const NOT_VERIFIED = "Email is not verified";
+
 /** POST /api/auth/login. On success GuestOnly redirects to the app. */
 const LoginPage = () => {
   usePageTitle("Đăng nhập");
   const { login } = useAuth();
+  const navigate = useNavigate();
   const form = useForm({
     idPrefix: "lg",
     initial: { identifier: "", password: "" },
@@ -30,6 +33,15 @@ const LoginPage = () => {
       await login({ identifier: identifier.trim(), password });
     } catch (error) {
       const apiError = handleApiError(error);
+      // The password was right but the email was never confirmed: the backend
+      // just mailed a new code. A username login does not know the email.
+      if (apiError.statusCode === 403 && apiError.message === NOT_VERIFIED) {
+        const email = identifier.trim();
+        navigate(ROUTES.verifyEmail, {
+          state: email.includes("@") ? { email } : null,
+        });
+        return;
+      }
       form.applyServerErrors(apiError.fieldErrors);
       form.setFormError(toUserMessage(apiError));
     }

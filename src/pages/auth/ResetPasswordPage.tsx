@@ -1,9 +1,9 @@
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 
 import FormAlert from "../../components/form/FormAlert";
 import FormField from "../../components/form/FormField";
+import ResendCodeButton from "../../components/form/ResendCodeButton";
 import SubmitButton from "../../components/form/SubmitButton";
-import Icon from "../../components/Icon";
 import AuthLayout from "../../components/layout/AuthLayout";
 import { useAuth } from "../../contexts/useAuth";
 import { useToast } from "../../contexts/useToast";
@@ -13,26 +13,35 @@ import { authService } from "../../services/authService";
 import { toUserMessage } from "../../shared/apiErrorMessages";
 import { handleApiError } from "../../shared/handleApiError";
 import { ROUTES } from "../../shared/routes";
-import { PASSWORD_HELP, matches, newPassword } from "../../shared/validators";
+import {
+  OTP_LENGTH,
+  PASSWORD_HELP,
+  email,
+  matches,
+  newPassword,
+  otpCode,
+} from "../../shared/validators";
 
-const INVALID_LINK =
-  "Link đặt lại mật khẩu không hợp lệ, đã hết hạn hoặc đã được dùng. Hãy yêu cầu link mới.";
+const WRONG_CODE = "Invalid or expired verification code";
 
 /**
- * Opened from the email link: /reset-password?token=<jwt>
- * (PASSWORD_RESET_URL on the backend). POST /api/auth/reset-password.
+ * Second step of "forgot password": the email (from the navigation state, or
+ * typed when the page was opened directly), the mailed code and the new
+ * password go to POST /api/auth/reset-password.
  */
 const ResetPasswordPage = () => {
   usePageTitle("Đặt lại mật khẩu");
-  const [params] = useSearchParams();
-  const token = params.get("token") ?? "";
   const navigate = useNavigate();
   const { user, logout } = useAuth();
   const { showToast } = useToast();
+  const knownEmail =
+    (useLocation().state as { email?: string } | null)?.email ?? "";
   const form = useForm({
     idPrefix: "rp",
-    initial: { newPassword: "", confirm: "" },
+    initial: { email: knownEmail, otp: "", newPassword: "", confirm: "" },
     rules: {
+      email,
+      otp: otpCode,
       newPassword: newPassword("mật khẩu mới"),
       confirm: (value, all) => matches(() => all.newPassword)(value),
     },
@@ -41,7 +50,8 @@ const ResetPasswordPage = () => {
   const onSubmit = form.handleSubmit(async (values) => {
     try {
       await authService.resetPassword({
-        token,
+        email: values.email.trim(),
+        otp: values.otp.trim(),
         newPassword: values.newPassword,
       });
       // The backend just revoked every session of this account.
@@ -50,8 +60,9 @@ const ResetPasswordPage = () => {
       navigate(ROUTES.login, { replace: true });
     } catch (error) {
       const apiError = handleApiError(error);
-      if (apiError.fieldErrors.token) {
-        form.setFormError(INVALID_LINK);
+      if (apiError.message === WRONG_CODE) {
+        form.setErrors({ otp: toUserMessage(apiError) });
+        document.getElementById("rp-otp")?.focus();
         return;
       }
       form.applyServerErrors(apiError.fieldErrors);
@@ -62,43 +73,59 @@ const ResetPasswordPage = () => {
   return (
     <AuthLayout
       title="Đặt lại mật khẩu"
-      lead="Chọn mật khẩu mới cho tài khoản PathWise của bạn."
+      lead={
+        knownEmail
+          ? `Nếu ${knownEmail} đã đăng ký, mã ${OTP_LENGTH} số đã được gửi tới đó. Mã có hiệu lực trong 10 phút.`
+          : `Nhập email, mã ${OTP_LENGTH} số trong email và mật khẩu mới.`
+      }
     >
-      {token ? (
-        <form className="form-stack" noValidate onSubmit={onSubmit}>
-          <FormAlert issues={form.issues} formError={form.formError} />
+      <form className="form-stack" noValidate onSubmit={onSubmit}>
+        <FormAlert issues={form.issues} formError={form.formError} />
+        {!knownEmail && (
           <FormField
-            {...form.field("newPassword")}
-            label="Mật khẩu mới"
-            type="password"
+            {...form.field("email")}
+            label="Email"
+            type="email"
             required
-            autoComplete="new-password"
-            help={PASSWORD_HELP}
+            autoComplete="email"
+            inputMode="email"
           />
-          <FormField
-            {...form.field("confirm")}
-            label="Nhập lại mật khẩu mới"
-            type="password"
-            required
-            autoComplete="new-password"
+        )}
+        <FormField
+          {...form.field("otp")}
+          label="Mã xác nhận"
+          required
+          autoComplete="one-time-code"
+          inputMode="numeric"
+          maxLength={OTP_LENGTH}
+          inputClassName="input-otp"
+        />
+        <FormField
+          {...form.field("newPassword")}
+          label="Mật khẩu mới"
+          type="password"
+          required
+          autoComplete="new-password"
+          help={PASSWORD_HELP}
+        />
+        <FormField
+          {...form.field("confirm")}
+          label="Nhập lại mật khẩu mới"
+          type="password"
+          required
+          autoComplete="new-password"
+        />
+        <SubmitButton loading={form.submitting} loadingText="Đang lưu…" block>
+          Đặt lại mật khẩu
+        </SubmitButton>
+        <div className="otp-actions">
+          <ResendCodeButton
+            send={() => authService.forgotPassword(form.values.email.trim())}
+            disabled={email(form.values.email) !== ""}
           />
-          <SubmitButton loading={form.submitting} loadingText="Đang lưu…" block>
-            Đặt lại mật khẩu
-          </SubmitButton>
-        </form>
-      ) : (
-        <div className="form-stack">
-          <div className="alert alert-danger" role="alert">
-            <Icon name="alert" />
-            <div>{INVALID_LINK}</div>
-          </div>
-          <div>
-            <Link className="btn btn-primary" to={ROUTES.forgotPassword}>
-              Yêu cầu link mới
-            </Link>
-          </div>
+          <Link to={ROUTES.login}>Quay lại đăng nhập</Link>
         </div>
-      )}
+      </form>
     </AuthLayout>
   );
 };
