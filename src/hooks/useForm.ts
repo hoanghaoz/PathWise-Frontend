@@ -48,12 +48,13 @@ export function useForm<K extends string>({
     setErrorsState((prev) => ({ ...prev, ...next }));
   };
 
-  const onChange = (name: K) => (e: ChangeEvent<HTMLInputElement>) => {
-    const next = { ...values, [name]: e.target.value };
-    setValues(next);
-    if (errors[name])
-      setErrors({ [name]: check(name, next) } as Partial<Record<K, string>>);
-  };
+  const onChange =
+    (name: K) => (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+      const next = { ...values, [name]: e.target.value };
+      setValues(next);
+      if (errors[name])
+        setErrors({ [name]: check(name, next) } as Partial<Record<K, string>>);
+    };
 
   const onBlur = (name: K) => () => {
     if (values[name] || errors[name] || touched.current.has(name)) {

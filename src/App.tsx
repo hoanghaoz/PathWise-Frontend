@@ -37,6 +37,15 @@ const PracticePage = lazy(() => import("./pages/practice/PracticePage"));
 const AdminExercisesPage = lazy(
   () => import("./pages/admin/AdminExercisesPage"),
 );
+const AdminCommunityPage = lazy(
+  () => import("./pages/admin/AdminCommunityPage"),
+);
+const CommunitySkillPage = lazy(
+  () => import("./pages/community/CommunitySkillPage"),
+);
+const QuestionDetailPage = lazy(
+  () => import("./pages/community/QuestionDetailPage"),
+);
 
 const App = () => (
   <BrowserRouter>
@@ -98,6 +107,34 @@ const App = () => (
                     }
                   />
                   <Route
+                    path={ROUTES.communitySkill}
+                    element={
+                      <Suspense
+                        fallback={
+                          <div className="page page-wide">
+                            <SkeletonRows rows={4} label="Đang tải hỏi đáp" />
+                          </div>
+                        }
+                      >
+                        <CommunitySkillPage />
+                      </Suspense>
+                    }
+                  />
+                  <Route
+                    path={ROUTES.communityQuestion}
+                    element={
+                      <Suspense
+                        fallback={
+                          <div className="page page-wide">
+                            <SkeletonRows rows={4} label="Đang tải câu hỏi" />
+                          </div>
+                        }
+                      >
+                        <QuestionDetailPage />
+                      </Suspense>
+                    }
+                  />
+                  <Route
                     path={ROUTES.result}
                     element={<AssessmentResultPage />}
                   />
@@ -143,6 +180,20 @@ const App = () => (
                 <Route
                   path={ROUTES.adminQuestions}
                   element={<AdminQuestionsPage />}
+                />
+                <Route
+                  path={ROUTES.adminCommunity}
+                  element={
+                    <Suspense
+                      fallback={
+                        <div className="page page-wide">
+                          <SkeletonRows rows={4} label="Đang tải hỏi đáp" />
+                        </div>
+                      }
+                    >
+                      <AdminCommunityPage />
+                    </Suspense>
+                  }
                 />
                 <Route path={ROUTES.adminUsers} element={<AdminUsersPage />} />
               </Route>
