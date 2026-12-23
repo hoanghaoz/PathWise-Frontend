@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { ChangeEvent, HTMLInputTypeAttribute } from "react";
 
+import { cx } from "../../shared/cx";
 import Icon from "../Icon";
 
 interface FormFieldProps {
@@ -16,6 +17,9 @@ interface FormFieldProps {
   required?: boolean;
   autoComplete?: string;
   inputMode?: "email" | "numeric" | "text";
+  maxLength?: number;
+  /** Extra class on the <input>, e.g. "input-otp" for a code. */
+  inputClassName?: string;
 }
 
 const EYE = (
@@ -46,6 +50,8 @@ const FormField = ({
   required = false,
   autoComplete,
   inputMode,
+  maxLength,
+  inputClassName,
 }: FormFieldProps) => {
   // A password field gets a button that shows or hides what was typed.
   const [shown, setShown] = useState(false);
@@ -53,7 +59,7 @@ const FormField = ({
 
   const input = (
     <input
-      className="input"
+      className={cx("input", inputClassName)}
       id={id}
       name={name}
       type={isPassword && shown ? "text" : type}
@@ -65,6 +71,7 @@ const FormField = ({
       aria-describedby={`${help ? `${id}-help ` : ""}${id}-err`}
       autoComplete={autoComplete}
       inputMode={inputMode}
+      maxLength={maxLength}
     />
   );
 

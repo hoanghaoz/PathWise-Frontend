@@ -1236,3 +1236,19 @@
     width: 88px;
   }
 }
+
+/* One-time code (email verification, reset and change password): the six
+   digits are read one by one, so they get room and equal-width numerals. */
+.input-otp {
+  font-size: var(--fs-18);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.35em;
+  text-align: center;
+}
+.otp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
