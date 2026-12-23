@@ -13,6 +13,7 @@ import type {
   AuthUser,
   ChangePasswordRequest,
   LoginRequest,
+  VerifyEmailRequest,
 } from "../types/authTypes";
 import { AuthContext } from "./auth-context";
 import type { AuthStatus } from "./auth-context";
@@ -67,6 +68,14 @@ const AuthProvider = ({ children }: { children: ReactNode }) => {
     return result.user;
   }, []);
 
+  const verifyEmail = useCallback(async (body: VerifyEmailRequest) => {
+    const result = await authService.verifyEmail(body);
+    saveTokens(result);
+    setUser(result.user);
+    setStatus("authenticated");
+    return result.user;
+  }, []);
+
   const logout = useCallback(async () => {
     const refreshToken = getRefreshToken();
     clearTokens();
@@ -84,8 +93,8 @@ const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   const value = useMemo(
-    () => ({ user, status, login, logout, changePassword }),
-    [user, status, login, logout, changePassword],
+    () => ({ user, status, login, verifyEmail, logout, changePassword }),
+    [user, status, login, verifyEmail, logout, changePassword],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

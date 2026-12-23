@@ -1,17 +1,8 @@
 import type { NormalizedApiError } from "../types/commonTypes";
 import { toUserMessage } from "./apiErrorMessages";
+import { retryAfterSeconds } from "./retryAfter";
 
 export type CommunityAction = "ask" | "answer" | "other";
-
-/** `details.retryAfterSeconds` of a 429, when the backend sent a sane one. */
-const retryAfterSeconds = (error: NormalizedApiError): number | null => {
-  const details = error.details;
-  if (typeof details !== "object" || details === null) return null;
-  const value = (details as { retryAfterSeconds?: unknown }).retryAfterSeconds;
-  return typeof value === "number" && Number.isFinite(value) && value > 0
-    ? value
-    : null;
-};
 
 const waitText = (seconds: number | null): string => {
   if (seconds === null) return "sau ít phút";
