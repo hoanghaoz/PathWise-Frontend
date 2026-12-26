@@ -34,6 +34,14 @@ export const authService = {
     await api.post("/auth/logout", { refreshToken });
   },
 
+  async verifyEmail(identifier: string, code: string): Promise<void> {
+    await api.post("/auth/verify-email", { identifier, code });
+  },
+
+  async resendVerification(identifier: string): Promise<void> {
+    await api.post("/auth/resend-verification", { identifier });
+  },
+
   async forgotPassword(email: string): Promise<void> {
     await api.post("/auth/forgot-password", { email });
   },

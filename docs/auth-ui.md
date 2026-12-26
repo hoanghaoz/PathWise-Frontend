@@ -18,7 +18,7 @@ Backend phải chạy ở cổng 3000. CORS của backend đã cho phép `http:/
 | :-------------------------------------------------- | :---------------------------------------------------------------- | :----------------------------------------------------------------------------- |
 | `/`                                                 | Landing (hero + skill graph minh họa, 4 bước, nguyên tắc, CTA)    | —                                                                              |
 | `/login`                                            | Đăng nhập bằng email **hoặc** tên đăng nhập                       | `POST /auth/login`                                                             |
-| `/register`                                         | Đăng ký, xong tự đăng nhập                                        | `POST /auth/register` → `POST /auth/login`                                     |
+| `/register`                                         | Đăng ký, nhập mã 6 số, rồi tự đăng nhập                           | `POST /auth/register`, `/verify-email`, `/resend-verification`, `/login`       |
 | `/forgot-password`                                  | Gửi link đặt lại mật khẩu                                         | `POST /auth/forgot-password`                                                   |
 | `/reset-password?token=…`                           | Đặt mật khẩu mới từ link trong email                              | `POST /auth/reset-password`                                                    |
 | `/profile`                                          | Thông tin tài khoản, đổi mật khẩu, đăng xuất                      | `GET /auth/me`, `POST /auth/change-password`, `POST /auth/logout`              |
@@ -86,7 +86,18 @@ Lỗi từ server được dịch qua `toUserMessage`. Sau 5 lần đăng nhập
 **Đăng ký.** Các bước:
 
 1. `POST /register`. Nếu email hoặc username đã có, lỗi hiện ngay dưới ô tương ứng.
-2. Tự đăng nhập bằng thông tin vừa nhập. Nếu bước này lỗi (ví dụ dính rate limit), chuyển sang `/login` kèm thông báo "Đã tạo tài khoản".
+2. Sang bước **nhập mã** (backend đã gửi mã 6 số vào email). Chưa có token.
+3. Mã đúng thì FE gọi `POST /login` bằng mật khẩu còn giữ trong state, rồi vào app. Nếu lời gọi này lỗi thì chuyển sang `/login`.
+
+Đăng nhập bằng tài khoản chưa xác minh (đúng mật khẩu) trả 403 `EMAIL_NOT_VERIFIED`; `/login` chuyển sang cùng bước nhập mã. FE không tự gửi mã mới: người dùng bấm "Gửi lại mã" nếu mã cũ đã hết hạn.
+
+**Bước nhập mã** (`pages/auth/VerifyEmailStep.tsx`):
+
+- `POST /verify-email { identifier, code }`; đủ 6 số là tự kiểm tra. Mã sai thì các ô đỏ và gõ lại từ đầu; lỗi mạng hoặc 429 thì giữ mã, có nút "Thử lại".
+- `POST /resend-verification { identifier }`; nút đếm ngược 60 giây (backend không gửi nếu sớm hơn, nhưng vẫn trả 200). Tối đa 5 mã mỗi giờ.
+- Mã hết hạn sau 10 phút và bị huỷ sau 5 lần sai; từ lần sai thứ 3 có dòng nhắc.
+- Ô nhập là `components/form/OtpField.tsx` (hiệu ứng Sigil của Code and Chill, CSS ở `styles/otp.css`): dán được cả mã, hỗ trợ `one-time-code`, tắt chuyển động khi `prefers-reduced-motion`.
+- Mật khẩu chỉ nằm trong bộ nhớ. Tải lại trang thì mất bước này; đăng nhập lại sẽ quay về đúng bước.
 
 **Access token hết hạn (15 phút).** Interceptor trong `api.ts` xử lý:
 
@@ -97,7 +108,7 @@ Lỗi từ server được dịch qua `toUserMessage`. Sau 5 lần đăng nhập
 **Quên mật khẩu.**
 
 1. `/forgot-password` gửi email đi. Màn hình luôn báo "nếu email đã đăng ký…", không xác nhận tài khoản có tồn tại hay không.
-2. Link trong email (lúc dev thì nằm trong log backend) mở `/reset-password?token=…`. Thiếu token thì hiện báo lỗi kèm nút "Yêu cầu link mới".
+2. Link trong email (backend chưa cấu hình SMTP thì nằm trong log) mở `/reset-password?token=…`. Thiếu token thì hiện báo lỗi kèm nút "Yêu cầu link mới".
 3. Đặt mật khẩu mới xong thì chuyển về `/login`.
 
 **Đổi mật khẩu (Hồ sơ).** Backend thu hồi mọi phiên khác và trả cặp token mới; FE lưu cặp đó nên thiết bị đang dùng vẫn giữ phiên.

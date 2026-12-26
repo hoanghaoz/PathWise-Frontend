@@ -1,4 +1,5 @@
-import { useNavigate } from "react-router-dom";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 
 import FormAlert from "../../components/form/FormAlert";
 import FormField from "../../components/form/FormField";
@@ -19,13 +20,19 @@ import {
   newPassword,
   username,
 } from "../../shared/validators";
+import VerifyEmailStep, { RESEND_COOLDOWN_SECONDS } from "./VerifyEmailStep";
 
 /**
- * POST /api/auth/register, then logs in with the same credentials.
- * On success GuestOnly redirects to the app.
+ * POST /api/auth/register. The account cannot log in until its email is
+ * verified, so success goes on to the 6-digit code step, which then logs in
+ * with the same password (GuestOnly redirects to the app).
  */
 const RegisterPage = () => {
-  usePageTitle("Đăng ký");
+  // Kept in memory only, to log in once the code is accepted.
+  const [sent, setSent] = useState<{ email: string; password: string } | null>(
+    null,
+  );
+  usePageTitle(sent ? "Xác minh email" : "Đăng ký");
   const { login } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
@@ -65,15 +72,39 @@ const RegisterPage = () => {
       return;
     }
 
+    setSent({ email: body.email, password: body.password });
+  });
+
+  const enter = async () => {
+    if (!sent) return;
     try {
-      await login({ identifier: body.email, password: body.password });
+      await login({ identifier: sent.email, password: sent.password });
       showToast("Đã tạo tài khoản. Chào mừng bạn đến với PathWise!");
     } catch {
-      // The account exists; only the automatic login failed (e.g. rate limit).
-      showToast("Đã tạo tài khoản. Hãy đăng nhập để tiếp tục.");
+      // Verified; only the automatic login failed (e.g. rate limit).
+      showToast("Email đã được xác minh. Hãy đăng nhập để tiếp tục.");
       navigate(ROUTES.login, { replace: true });
     }
-  });
+  };
+
+  if (sent) {
+    return (
+      <AuthLayout>
+        <VerifyEmailStep
+          identifier={sent.email}
+          initialCooldown={RESEND_COOLDOWN_SECONDS}
+          description={
+            <>
+              Chúng tôi đã gửi mã 6 số tới <b>{sent.email}</b>. Nếu không thấy,
+              hãy xem cả mục spam.
+            </>
+          }
+          back={<Link to={ROUTES.login}>Để sau, đến trang đăng nhập</Link>}
+          onVerified={enter}
+        />
+      </AuthLayout>
+    );
+  }
 
   return (
     <AuthLayout

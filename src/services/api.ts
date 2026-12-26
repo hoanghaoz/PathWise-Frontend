@@ -22,6 +22,8 @@ const NO_REFRESH_PATHS = [
   "/auth/logout",
   "/auth/forgot-password",
   "/auth/reset-password",
+  "/auth/verify-email",
+  "/auth/resend-verification",
 ];
 
 type RetriableConfig = InternalAxiosRequestConfig & { _retried?: boolean };

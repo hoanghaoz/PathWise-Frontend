@@ -10,8 +10,9 @@ import ThemeScope from "./ThemeScope";
 import ThemeToggle from "./ThemeToggle";
 
 interface AuthLayoutProps {
-  title: string;
-  lead: string;
+  /** Omit both when the content brings its own heading (the code step). */
+  title?: string;
+  lead?: string;
   /** Show the "no account? sign up" / "have an account? sign in" line (login and register). */
   withTabs?: boolean;
   children: ReactNode;
@@ -119,12 +120,14 @@ const AuthLayout = ({
               </div>
             </header>
             <div className="as-form">
-              <div className="as-head">
-                <h1 id="page-title" tabIndex={-1}>
-                  {title}
-                </h1>
-                <p>{lead}</p>
-              </div>
+              {title && (
+                <div className="as-head">
+                  <h1 id="page-title" tabIndex={-1}>
+                    {title}
+                  </h1>
+                  <p>{lead}</p>
+                </div>
+              )}
               {children}
             </div>
             <footer className="as-foot">
