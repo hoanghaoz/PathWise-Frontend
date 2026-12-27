@@ -3,6 +3,17 @@
 
 export type ContentStatus = "VISIBLE" | "HIDDEN" | "DELETED";
 
+export type InboxBox = "mine" | "to-answer";
+export type InboxSort = "new" | "skill";
+
+export interface InboxQuery {
+  skill?: string;
+  q?: string;
+  sort: InboxSort;
+  page: number;
+  pageSize: number;
+}
+
 export type QuestionFilter = "all" | "unanswered" | "accepted";
 export type QuestionSort = "new" | "answers";
 
