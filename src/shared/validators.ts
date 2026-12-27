@@ -53,6 +53,17 @@ export const newPassword =
     return "";
   };
 
+/** The six-digit code mailed to the user (register, reset, change password). */
+export const OTP_LENGTH = 6;
+
+export const otpCode: Validator = (value) => {
+  const v = value.trim();
+  if (!v) return "Vui lòng nhập mã xác nhận.";
+  if (!/^\d+$/.test(v)) return "Mã xác nhận chỉ gồm chữ số.";
+  if (v.length !== OTP_LENGTH) return `Mã xác nhận gồm ${OTP_LENGTH} chữ số.`;
+  return "";
+};
+
 /** Mirrors the backend: YYYY-MM-DD and a date that exists (no 2030-02-31). */
 export const deadline: Validator = (value) => {
   const v = value.trim();

@@ -4,6 +4,7 @@ import type {
   AuthUser,
   ChangePasswordRequest,
   LoginRequest,
+  VerifyEmailRequest,
 } from "../types/authTypes";
 
 /**
@@ -17,6 +18,8 @@ export interface AuthContextValue {
   user: AuthUser | null;
   status: AuthStatus;
   login: (body: LoginRequest) => Promise<AuthUser>;
+  /** Confirms the registration code and starts the session. */
+  verifyEmail: (body: VerifyEmailRequest) => Promise<AuthUser>;
   logout: () => Promise<void>;
   changePassword: (body: ChangePasswordRequest) => Promise<void>;
 }

@@ -18,6 +18,8 @@ export const SESSION_EXPIRED_EVENT = "pathwise:session-expired";
 const NO_REFRESH_PATHS = [
   "/auth/login",
   "/auth/register",
+  "/auth/verify-email",
+  "/auth/resend-verification",
   "/auth/refresh",
   "/auth/logout",
   "/auth/forgot-password",

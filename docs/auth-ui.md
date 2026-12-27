@@ -14,17 +14,18 @@ Backend phải chạy ở cổng 3000. CORS của backend đã cho phép `http:/
 
 ## Màn hình
 
-| Route                                               | Màn                                                               | API                                                                            |
-| :-------------------------------------------------- | :---------------------------------------------------------------- | :----------------------------------------------------------------------------- |
-| `/`                                                 | Landing (hero + skill graph minh họa, 4 bước, nguyên tắc, CTA)    | —                                                                              |
-| `/login`                                            | Đăng nhập bằng email **hoặc** tên đăng nhập                       | `POST /auth/login`                                                             |
-| `/register`                                         | Đăng ký, xong tự đăng nhập                                        | `POST /auth/register` → `POST /auth/login`                                     |
-| `/forgot-password`                                  | Gửi link đặt lại mật khẩu                                         | `POST /auth/forgot-password`                                                   |
-| `/reset-password?token=…`                           | Đặt mật khẩu mới từ link trong email                              | `POST /auth/reset-password`                                                    |
-| `/profile`                                          | Thông tin tài khoản, đổi mật khẩu, đăng xuất                      | `GET /auth/me`, `POST /auth/change-password`, `POST /auth/logout`              |
-| `/roadmap`, `/progress`, `/result`                  | Trang chờ: backend chưa có API                                    | —                                                                              |
-| `/admin/content`                                    | Bảng quản lý tài liệu: tìm, lọc, thêm, sửa, xóa, cảnh báo thiếu ô | `GET/POST/PATCH/DELETE /admin/resources`, `GET /admin/resources/coverage-gaps` |
-| `/admin/directions`, `/admin/graph`, `/admin/stats` | Trang chờ cho Admin                                               | —                                                                              |
+| Route                                               | Màn                                                                | API                                                                                                 |
+| :-------------------------------------------------- | :----------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------- |
+| `/`                                                 | Landing (hero + skill graph minh họa, 4 bước, nguyên tắc, CTA)     | —                                                                                                   |
+| `/login`                                            | Đăng nhập bằng email **hoặc** tên đăng nhập                        | `POST /auth/login`                                                                                  |
+| `/register`                                         | Đăng ký, rồi chuyển sang nhập mã xác nhận email                    | `POST /auth/register`                                                                               |
+| `/verify-email`                                     | Nhập mã 6 số gửi qua email, xong tự đăng nhập                      | `POST /auth/verify-email`, `POST /auth/resend-verification`                                         |
+| `/forgot-password`                                  | Gửi mã đặt lại mật khẩu về email                                   | `POST /auth/forgot-password`                                                                        |
+| `/reset-password`                                   | Nhập mã + mật khẩu mới                                             | `POST /auth/reset-password`                                                                         |
+| `/profile`                                          | Thông tin tài khoản, đổi mật khẩu bằng mã gửi qua email, đăng xuất | `GET /auth/me`, `POST /auth/change-password/otp`, `POST /auth/change-password`, `POST /auth/logout` |
+| `/roadmap`, `/progress`, `/result`                  | Trang chờ: backend chưa có API                                     | —                                                                                                   |
+| `/admin/content`                                    | Bảng quản lý tài liệu: tìm, lọc, thêm, sửa, xóa, cảnh báo thiếu ô  | `GET/POST/PATCH/DELETE /admin/resources`, `GET /admin/resources/coverage-gaps`                      |
+| `/admin/directions`, `/admin/graph`, `/admin/stats` | Trang chờ cho Admin                                                | —                                                                                                   |
 
 Bốn màn đầu (đăng nhập, đăng ký, quên và đặt lại mật khẩu) dùng chung `AuthLayout` kiểu chia đôi: bên trái là khung ảnh (`src/assets/auth-desk.webp`, cắt vào chiếc màn hình) kèm câu giới thiệu, bên phải là form; ảnh bàn làm việc đó cũng là nền của cả trang. Dưới 900px khung ảnh được ẩn và form nằm trên nền ảnh. CSS ở `src/styles/auth-split.css` (các class `.as-*`). Ô mật khẩu có nút hiện/ẩn (`FormField`). Dòng "Chưa có tài khoản? Đăng ký" thay cho hai tab cũ; chưa có "Ghi nhớ đăng nhập" và đăng nhập bằng Google vì backend chưa hỗ trợ.
 
@@ -45,12 +46,13 @@ src/
 ├── services/
 │   ├── tokenStorage.ts       # access/refresh token trong localStorage
 │   ├── api.ts                # axios: gắn Bearer, tự refresh khi 401
-│   └── authService.ts        # 8 hàm gọi /api/auth
+│   └── authService.ts        # các hàm gọi /api/auth
 ├── contexts/
 │   ├── ToastProvider.tsx     # toast theo style .toast của thiết kế
 │   └── AuthProvider.tsx      # user hiện tại, login/logout/changePassword
 ├── hooks/
 │   ├── useForm.ts            # state + validate form theo hành vi của thiết kế
+│   ├── useCountdown.ts       # đếm ngược giây (gửi lại mã)
 │   └── usePageTitle.ts       # đặt <title>, focus vào h1 khi đổi trang
 ├── shared/
 │   ├── validators.ts         # rule khớp DTO của backend
@@ -86,7 +88,10 @@ Lỗi từ server được dịch qua `toUserMessage`. Sau 5 lần đăng nhập
 **Đăng ký.** Các bước:
 
 1. `POST /register`. Nếu email hoặc username đã có, lỗi hiện ngay dưới ô tương ứng.
-2. Tự đăng nhập bằng thông tin vừa nhập. Nếu bước này lỗi (ví dụ dính rate limit), chuyển sang `/login` kèm thông báo "Đã tạo tài khoản".
+2. Chuyển sang `/verify-email` (email truyền qua `location.state`). Backend đã gửi mã 6 số; nút "Gửi lại mã" đếm ngược 60 giây.
+3. Nhập mã → `POST /verify-email`. Đúng thì `AuthProvider.verifyEmail` lưu token và đặt `user`, `GuestOnly` đưa vào app (trang nào cũng không tự `navigate` sau khi đăng nhập). Sai thì lỗi hiện ngay dưới ô mã.
+
+**Đăng nhập khi chưa xác nhận email.** Mật khẩu đúng nhưng backend trả 403 `Email is not verified` (và gửi một mã mới) → `LoginPage` chuyển sang `/verify-email`. Đăng nhập bằng email thì email được điền sẵn; đăng nhập bằng username thì màn xác nhận hỏi thêm email. Đăng ký lại email chưa xác nhận là hợp lệ: backend thay username và mật khẩu rồi gửi mã mới.
 
 **Access token hết hạn (15 phút).** Interceptor trong `api.ts` xử lý:
 
@@ -96,11 +101,13 @@ Lỗi từ server được dịch qua `toUserMessage`. Sau 5 lần đăng nhập
 
 **Quên mật khẩu.**
 
-1. `/forgot-password` gửi email đi. Màn hình luôn báo "nếu email đã đăng ký…", không xác nhận tài khoản có tồn tại hay không.
-2. Link trong email (lúc dev thì nằm trong log backend) mở `/reset-password?token=…`. Thiếu token thì hiện báo lỗi kèm nút "Yêu cầu link mới".
-3. Đặt mật khẩu mới xong thì chuyển về `/login`.
+1. `/forgot-password` nhập email. Backend luôn trả 200, nên màn hình luôn chuyển sang `/reset-password` và không xác nhận tài khoản có tồn tại hay không.
+2. `/reset-password` có ô mã 6 số, mật khẩu mới và nhập lại. Mở thẳng trang (không qua bước 1) thì có thêm ô email. "Gửi lại mã" gọi lại `forgot-password`. Mã sai hiện ngay dưới ô mã.
+3. Đặt mật khẩu mới xong thì chuyển về `/login`. Link trong email đã bỏ; lúc dev (chưa có `BREVO_API_KEY`) mã nằm trong log backend.
 
-**Đổi mật khẩu (Hồ sơ).** Backend thu hồi mọi phiên khác và trả cặp token mới; FE lưu cặp đó nên thiết bị đang dùng vẫn giữ phiên.
+**Đổi mật khẩu (Hồ sơ).** Bấm "Gửi mã" (`POST /change-password/otp`, mã gửi tới email của tài khoản; nút đếm ngược theo `details.retryAfterSeconds` nếu backend trả 429), nhập mã cùng mật khẩu hiện tại và mật khẩu mới. Backend thu hồi mọi phiên khác và trả cặp token mới; FE lưu cặp đó nên thiết bị đang dùng vẫn giữ phiên.
+
+**Mã xác nhận (chung cho 3 luồng).** Ô mã dùng `inputMode="numeric"`, `autoComplete="one-time-code"`, tối đa 6 ký tự, class `.input-otp`. `ResendCodeButton` (kèm `useCountdown`) lo việc đếm ngược và thông báo lỗi. Mã hết hạn sau 10 phút và chỉ được thử 5 lần; chi tiết ở `PathWise-BE/docs/auth-module.md` mục 4.9.
 
 **Đăng xuất.** Xóa token trên máy trước, rồi gọi `POST /auth/logout` để thu hồi refresh token. Nếu lời gọi này lỗi thì bỏ qua.
 

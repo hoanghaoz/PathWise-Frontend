@@ -8,6 +8,7 @@ import type {
   LoginResponse,
   RegisterRequest,
   ResetPasswordRequest,
+  VerifyEmailRequest,
 } from "../types/authTypes";
 
 // Thin wrappers over PathWise-BE /api/auth. Each returns the unwrapped `data`
@@ -20,6 +21,19 @@ export const authService = {
       body,
     );
     return data.data;
+  },
+
+  /** Confirms the registration code; the backend logs the user in. */
+  async verifyEmail(body: VerifyEmailRequest): Promise<LoginResponse> {
+    const { data } = await api.post<ApiSuccessResponse<LoginResponse>>(
+      "/auth/verify-email",
+      body,
+    );
+    return data.data;
+  },
+
+  async resendVerification(email: string): Promise<void> {
+    await api.post("/auth/resend-verification", { email });
   },
 
   async login(body: LoginRequest): Promise<LoginResponse> {
@@ -40,6 +54,11 @@ export const authService = {
 
   async resetPassword(body: ResetPasswordRequest): Promise<void> {
     await api.post("/auth/reset-password", body);
+  },
+
+  /** Mails the code that `changePassword` needs to the account's email. */
+  async requestChangePasswordOtp(): Promise<void> {
+    await api.post("/auth/change-password/otp");
   },
 
   /** Returns a new token pair; the backend logs out every other session. */

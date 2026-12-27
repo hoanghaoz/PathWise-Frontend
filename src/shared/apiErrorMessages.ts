@@ -12,8 +12,16 @@ const MESSAGES: Record<string, string> = {
     "Mật khẩu không được trùng với email hoặc tên đăng nhập.",
   "Too many login attempts. Please try again in a minute.":
     "Bạn đã thử đăng nhập quá nhiều lần. Vui lòng thử lại sau 1 phút.",
-  "Invalid or expired password reset token":
-    "Link đặt lại mật khẩu không hợp lệ, đã hết hạn hoặc đã được dùng. Hãy yêu cầu link mới.",
+  "Email is not verified":
+    "Email này chưa được xác nhận. Hãy nhập mã xác nhận đã gửi tới email.",
+  "Invalid or expired verification code":
+    "Mã xác nhận không đúng hoặc đã hết hạn. Hãy kiểm tra lại hoặc gửi mã mới.",
+  "Please wait before requesting another code":
+    "Bạn vừa xin mã. Vui lòng chờ một chút rồi gửi lại.",
+  "Too many codes requested. Please try again later":
+    "Bạn đã xin mã quá nhiều lần. Vui lòng thử lại sau.",
+  "Failed to send verification email":
+    "Không gửi được email. Vui lòng thử lại sau ít phút.",
   "Current password is incorrect": "Mật khẩu hiện tại không đúng.",
   "New password must be different from the current password":
     "Mật khẩu mới phải khác mật khẩu hiện tại.",

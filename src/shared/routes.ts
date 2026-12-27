@@ -4,6 +4,7 @@ export const ROUTES = {
   landing: "/",
   login: "/login",
   register: "/register",
+  verifyEmail: "/verify-email",
   forgotPassword: "/forgot-password",
   resetPassword: "/reset-password",
   // Learner app

@@ -35,12 +35,22 @@ export interface LoginRequest {
   password: string;
 }
 
+export interface VerifyEmailRequest {
+  email: string;
+  /** The six digits mailed at registration. */
+  otp: string;
+}
+
 export interface ResetPasswordRequest {
-  token: string;
+  email: string;
+  /** The six digits mailed by forgot-password. */
+  otp: string;
   newPassword: string;
 }
 
 export interface ChangePasswordRequest {
   currentPassword: string;
   newPassword: string;
+  /** The six digits mailed by POST /auth/change-password/otp. */
+  otp: string;
 }
