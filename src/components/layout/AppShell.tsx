@@ -22,6 +22,7 @@ const USER_NAV: NavItem[] = [
   { to: ROUTES.roadmap, label: "Lộ trình học", icon: "route" },
   { to: ROUTES.result, label: "Sơ đồ học tập", icon: "graph" },
   { to: ROUTES.progress, label: "Tiến độ", icon: "chart" },
+  { to: ROUTES.community, label: "Hỏi đáp", icon: "info" },
   { to: ROUTES.profile, label: "Hồ sơ", icon: "user" },
 ];
 

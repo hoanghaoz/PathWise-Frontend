@@ -15,6 +15,7 @@ export const ROUTES = {
   roadmapHistoryDetail: "/roadmap/history/:publicId",
   progress: "/progress",
   practice: "/practice/:skillSlug",
+  community: "/community",
   communitySkill: "/community/skills/:skillSlug",
   communityQuestion: "/community/questions/:id",
   result: "/result",

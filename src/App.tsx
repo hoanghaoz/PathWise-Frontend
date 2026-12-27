@@ -41,6 +41,9 @@ const AdminExercisesPage = lazy(
 const AdminCommunityPage = lazy(
   () => import("./pages/admin/AdminCommunityPage"),
 );
+const CommunityHomePage = lazy(
+  () => import("./pages/community/CommunityHomePage"),
+);
 const CommunitySkillPage = lazy(
   () => import("./pages/community/CommunitySkillPage"),
 );
@@ -105,6 +108,20 @@ const App = () => (
                         }
                       >
                         <PracticePage />
+                      </Suspense>
+                    }
+                  />
+                  <Route
+                    path={ROUTES.community}
+                    element={
+                      <Suspense
+                        fallback={
+                          <div className="page page-wide">
+                            <SkeletonRows rows={4} label="Đang tải hỏi đáp" />
+                          </div>
+                        }
+                      >
+                        <CommunityHomePage />
                       </Suspense>
                     }
                   />
