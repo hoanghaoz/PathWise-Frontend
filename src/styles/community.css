@@ -217,3 +217,75 @@
     transition: color 0.15s ease;
   }
 }
+
+/* ---- skill tag at the top right of a question ---- */
+.cm-row {
+  position: relative;
+}
+.cm-tag {
+  position: absolute;
+  top: var(--s-12);
+  right: 0;
+  max-width: 40%;
+  overflow: hidden;
+  padding: 2px var(--s-12);
+  border-radius: 99px;
+  font-size: var(--fs-14);
+  line-height: 1.6;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--tag, #2e8b57) 22%, transparent);
+}
+.cm-tag[data-tone="1"] {
+  --tag: #2f7fc1;
+}
+.cm-tag[data-tone="2"] {
+  --tag: #d99a12;
+}
+.cm-tag[data-tone="3"] {
+  --tag: #cf5b3f;
+}
+.cm-tag[data-tone="4"] {
+  --tag: #178f8f;
+}
+.cm-tag[data-tone="5"] {
+  --tag: #c4507c;
+}
+.cm-row--tagged > :not(.cm-tag) {
+  padding-right: 42%;
+}
+@media (max-width: 639px) {
+  .cm-tag {
+    position: static;
+    display: inline-block;
+    max-width: 100%;
+    margin-bottom: var(--s-4);
+  }
+  .cm-row--tagged > :not(.cm-tag) {
+    padding-right: 0;
+  }
+}
+
+/* ---- search, skill filter and sort ---- */
+.cm-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 0.6fr);
+  gap: var(--s-12);
+}
+@media (max-width: 767px) {
+  .cm-filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The side column is too narrow for a corner tag. */
+.cm-side .cm-tag {
+  position: static;
+  display: inline-block;
+  max-width: 100%;
+  margin-bottom: var(--s-4);
+}
+.cm-side .cm-row--tagged > :not(.cm-tag) {
+  padding-right: 0;
+}
