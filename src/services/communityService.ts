@@ -8,6 +8,8 @@ import type {
   CreateQuestionRequest,
   Helper,
   HelperState,
+  InboxBox,
+  InboxQuery,
   Page,
   QuestionDetail,
   QuestionListQuery,
@@ -35,6 +37,28 @@ export const communityService = {
     const { data } = await api.get<ApiSuccessResponse<Page<QuestionSummary>>>(
       `${skillPath(skillSlug)}/questions`,
       { params: query },
+    );
+    return data.data;
+  },
+
+  /** My questions, or the open ones on skills I have mastered. */
+  async listInbox(
+    box: InboxBox,
+    query: InboxQuery,
+  ): Promise<Page<QuestionSummary>> {
+    const path = box === "mine" ? "questions" : "to-answer";
+    const { data } = await api.get<ApiSuccessResponse<Page<QuestionSummary>>>(
+      `/community/me/${path}`,
+      { params: query },
+    );
+    return data.data;
+  },
+
+  /** The skills present in one of the two lists, for its filter. */
+  async listInboxSkills(box: InboxBox): Promise<SkillRef[]> {
+    const { data } = await api.get<ApiSuccessResponse<SkillRef[]>>(
+      "/community/me/inbox-skills",
+      { params: { box } },
     );
     return data.data;
   },
